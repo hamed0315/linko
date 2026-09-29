@@ -1,0 +1,16 @@
+
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+CREATE EXTENSION IF NOT EXISTS "citext";
+
+DO $$
+BEGIN
+	IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'rsaas_app') THEN
+		CREATE ROLE rsaas_app LOGIN PASSWORD 'rsaas_app_pass';
+	END IF;
+END
+$$;
+
+GRANT CONNECT ON DATABASE rsaas TO rsaas_app;
+GRANT USAGE ON SCHEMA public TO rsaas_app;
+GRANT CREATE ON SCHEMA public TO rsaas_app;

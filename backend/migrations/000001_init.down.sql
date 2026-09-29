@@ -1,0 +1,7 @@
+
+DROP TABLE IF EXISTS sessions;
+DROP TABLE IF EXISTS customers;
+DROP TABLE IF EXISTS staff_identities;
+DROP TABLE IF EXISTS users;
+DROP TABLE IF EXISTS branches;
+DROP TABLE IF EXISTS tenants;

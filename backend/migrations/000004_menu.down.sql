@@ -1,0 +1,5 @@
+
+DROP TABLE IF EXISTS modifiers;
+DROP TABLE IF EXISTS modifier_groups;
+DROP TABLE IF EXISTS items;
+DROP TABLE IF EXISTS categories;
