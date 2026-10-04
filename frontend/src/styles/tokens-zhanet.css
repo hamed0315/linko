@@ -1,0 +1,244 @@
+
+.zhanet {
+  /* ═══ Color System ═══ */
+  --color-canvas: #0A0908;
+  --color-surface: #151210;
+  --color-surface-elevated: #1F1A17;
+  --color-surface-sunken: #050403;
+  --color-surface-glass: rgba(10, 9, 8, 0.72);
+
+  --color-fg-primary: #F5F1EC;
+  --color-fg-secondary: #A39A8E;
+  --color-fg-muted: #7A7268;
+
+  /* Accent — از DB override می‌شود */
+  --color-accent: #E27442;
+  --color-accent-hover: #F28A59;
+  --color-accent-soft: rgba(226, 116, 66, 0.15);
+  --color-accent-glow: rgba(226, 116, 66, 0.35);
+
+  --color-success: #4ADE80;
+  --color-warning: #F59E0B;
+  --color-danger: #EF4444;
+
+  /* Borders */
+  --color-border: rgba(255, 255, 255, 0.06);
+  --color-border-soft: rgba(255, 255, 255, 0.04);
+  --color-border-hover: rgba(255, 255, 255, 0.12);
+
+  /* Radii */
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --radius-2xl: 32px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.6);
+  --shadow-glow: 0 12px 40px var(--color-accent-glow);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* ─── Root styles ─── */
+  background-color: var(--color-canvas);
+  color: var(--color-fg-primary);
+  min-height: 100dvh;
+  font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+  font-size: 15px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+  text-rendering: optimizeLegibility;
+  color-scheme: dark;
+}
+
+.zhanet *,
+.zhanet *::before,
+.zhanet *::after {
+  box-sizing: border-box;
+}
+
+.zhanet button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 0;
+  color: inherit;
+}
+
+.zhanet input,
+.zhanet textarea,
+.zhanet select {
+  font-family: inherit;
+  font-size: 16px;
+  color: inherit;
+}
+
+.zhanet input:focus-visible,
+.zhanet textarea:focus-visible,
+.zhanet button:focus-visible,
+.zhanet a:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* ═══ Utilities ═══ */
+.zhanet .num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+.zhanet .safe-top {
+  padding-top: env(safe-area-inset-top, 0);
+}
+
+.zhanet .safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+
+.zhanet .no-scrollbar::-webkit-scrollbar { display: none; }
+.zhanet .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+.zhanet .line-clamp-1 {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.zhanet .line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ═══ Ambient Background ═══ */
+.zhanet .ambient-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 120% 55% at 50% 105%, var(--color-accent-soft) 0%, transparent 65%),
+    radial-gradient(circle at 85% 0%, rgba(226, 116, 66, 0.06) 0%, transparent 45%);
+}
+
+.zhanet .noise-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.025;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ═══ Glass Surfaces ═══ */
+.zhanet .glass-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--color-surface-glass);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.zhanet .glass-surface {
+  background: var(--color-surface-glass);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--color-border);
+}
+
+/* ═══ Gradients ═══ */
+.zhanet .gradient-bottom-strong {
+  background: linear-gradient(
+    to top,
+    rgba(10, 9, 8, 0.95) 0%,
+    rgba(10, 9, 8, 0.6) 40%,
+    transparent 75%
+  );
+}
+
+.zhanet .gradient-bottom-soft {
+  background: linear-gradient(to top, rgba(10, 9, 8, 0.75) 0%, transparent 55%);
+}
+
+/* ═══ Animations ═══ */
+@keyframes zhanet-fade-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes zhanet-fade-down {
+  from { opacity: 0; transform: translateY(-16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes zhanet-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes zhanet-scale-in {
+  from { opacity: 0; transform: scale(0.92); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes zhanet-pulse-soft {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.5; }
+}
+
+@keyframes zhanet-shimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position:  400px 0; }
+}
+
+@keyframes zhanet-loading-bar {
+  0%   { width: 20%; margin-right: 80%; }
+  50%  { width: 60%; margin-right: 20%; }
+  100% { width: 20%; margin-right: 0%; }
+}
+
+.zhanet .animate-fade-up   { animation: zhanet-fade-up 400ms var(--ease-out) both; }
+.zhanet .animate-fade-down { animation: zhanet-fade-down 300ms var(--ease-out) both; }
+.zhanet .animate-fade-in   { animation: zhanet-fade-in 300ms var(--ease-out) both; }
+.zhanet .animate-scale-in  { animation: zhanet-scale-in 400ms var(--ease-out) both; }
+.zhanet .pulse-soft        { animation: zhanet-pulse-soft 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+
+.zhanet .skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--color-surface-sunken) 0%,
+    var(--color-surface) 50%,
+    var(--color-surface-sunken) 100%
+  );
+  background-size: 800px 100%;
+  animation: zhanet-shimmer 1.6s linear infinite;
+  border-radius: var(--radius-md);
+}
+
+/* ═══ Reduced Motion ═══ */
+@media (prefers-reduced-motion: reduce) {
+  .zhanet .animate-fade-up,
+  .zhanet .animate-fade-down,
+  .zhanet .animate-fade-in,
+  .zhanet .animate-scale-in,
+  .zhanet .pulse-soft,
+  .zhanet .skeleton {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

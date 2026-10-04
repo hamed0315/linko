@@ -13,6 +13,7 @@ import (
 	"github.com/joho/godotenv"
 	"github.com/rsaas/backend/internal/audit"
 	"github.com/rsaas/backend/internal/auth"
+	"github.com/rsaas/backend/internal/business"
 	"github.com/rsaas/backend/internal/config"
 	"github.com/rsaas/backend/internal/database"
 	"github.com/rsaas/backend/internal/kitchen"
@@ -21,8 +22,11 @@ import (
 	"github.com/rsaas/backend/internal/order"
 	"github.com/rsaas/backend/internal/payment"
 	"github.com/rsaas/backend/internal/router"
+	"github.com/rsaas/backend/internal/stats"
+	"github.com/rsaas/backend/internal/subscription"
 	"github.com/rsaas/backend/internal/table"
 	"github.com/rsaas/backend/internal/tenant"
+	"github.com/rsaas/backend/internal/upload"
 	"github.com/rsaas/backend/internal/waiter"
 )
 
@@ -94,11 +98,26 @@ func main() {
 	waiterSvc := waiter.NewService(waiterRepo, auditSvc)
 	waiterH := waiter.NewHandler(waiterSvc)
 
+	uploadH := upload.NewHandler("http://localhost:8080")
+
+	businessRepo := business.NewRepository(pg)
+	businessSvc := business.NewService(businessRepo)
+	businessH := business.NewHandler(businessSvc)
+
+	statsH := stats.NewHandler(pg)
+
+	subRepo := subscription.NewRepository(pg)
+	subSvc := subscription.NewService(subRepo, auditSvc)
+	subH := subscription.NewHandler(subSvc)
+
+
 	handler := router.New(router.Deps{
 		Logger:      log,
 		Metrics:     metrics,
 		Tokens:      tokens,
 		AuthH:       authH,
+		BusinessH:   businessH,
+		StatsH:      statsH,
 		TenantH:     tenantH,
 		MenuH:       menuH,
 		TableH:      tableH,
@@ -106,6 +125,8 @@ func main() {
 		KitchenH:    kitchenH,
 		PaymentH:    paymentH,
 		WaiterH:     waiterH,
+		UploadH:      uploadH,
+		SubscriptionH: subH,
 		CORSOrigins: cfg.CORS.AllowedOrigins,
 		RateRPS:     cfg.RateLimit.RPS,
 		RateBurst:   cfg.RateLimit.Burst,

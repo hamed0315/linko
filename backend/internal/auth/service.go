@@ -78,7 +78,7 @@ func (s *Service) Register(ctx context.Context, tenantID uuid.UUID, in RegisterI
 func (s *Service) Login(ctx context.Context, in LoginInput, userAgent, ip string) (*User, *TokenPair, error) {
 	in.Email = strings.ToLower(strings.TrimSpace(in.Email))
 
-	u, err := s.repo.FindUserByEmail(ctx, nil, in.Email)
+	u, err := s.repo.FindUserByEmailAnyTenant(ctx, in.Email)
 	if err != nil {
 		if errors.Is(err, ErrUserNotFound) {
 			return nil, nil, ErrInvalidCredentials

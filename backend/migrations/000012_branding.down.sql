@@ -1,0 +1,18 @@
+
+ALTER TABLE tenants DROP COLUMN IF EXISTS name_en;
+ALTER TABLE tenants DROP COLUMN IF EXISTS logo_url;
+ALTER TABLE tenants DROP COLUMN IF EXISTS cover_url;
+ALTER TABLE tenants DROP COLUMN IF EXISTS tagline;
+ALTER TABLE tenants DROP COLUMN IF EXISTS accent_color;
+ALTER TABLE tenants DROP COLUMN IF EXISTS name_style;
+ALTER TABLE tenants DROP COLUMN IF EXISTS loading_type;
+ALTER TABLE tenants DROP COLUMN IF EXISTS address_public;
+ALTER TABLE tenants DROP COLUMN IF EXISTS phone_public;
+ALTER TABLE tenants DROP COLUMN IF EXISTS instagram_url;
+ALTER TABLE tenants DROP COLUMN IF EXISTS telegram_url;
+ALTER TABLE tenants DROP COLUMN IF EXISTS whatsapp_url;
+ALTER TABLE tenants DROP COLUMN IF EXISTS show_footer_brand;
+ALTER TABLE categories DROP COLUMN IF EXISTS icon_emoji;
+ALTER TABLE categories DROP COLUMN IF EXISTS icon_3d_url;
+ALTER TABLE categories DROP COLUMN IF EXISTS icon_type;
+ALTER TABLE items DROP COLUMN IF EXISTS slug;

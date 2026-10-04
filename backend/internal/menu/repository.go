@@ -63,7 +63,10 @@ func (r *Repository) ListCategories(ctx context.Context, tenantID uuid.UUID) ([]
 	out := make([]Category, 0)
 	err := r.tx(ctx, tenantID, uuid.Nil, false, func(tx pgx.Tx) error {
 		rows, err := tx.Query(ctx, `
-			SELECT id, tenant_id, parent_id, name, COALESCE(description,''), sort_order, active, created_at, updated_at
+			SELECT id, tenant_id, parent_id, name, COALESCE(description,''),
+			       sort_order, active,
+			       icon_emoji, icon_3d_url, COALESCE(icon_type, 'emoji'),
+			       created_at, updated_at
 			FROM categories WHERE tenant_id = $1 ORDER BY sort_order ASC, created_at ASC
 		`, tenantID)
 		if err != nil {
@@ -72,8 +75,12 @@ func (r *Repository) ListCategories(ctx context.Context, tenantID uuid.UUID) ([]
 		defer rows.Close()
 		for rows.Next() {
 			var c Category
-			if err := rows.Scan(&c.ID, &c.TenantID, &c.ParentID, &c.Name, &c.Description,
-				&c.SortOrder, &c.Active, &c.CreatedAt, &c.UpdatedAt); err != nil {
+			if err := rows.Scan(
+				&c.ID, &c.TenantID, &c.ParentID, &c.Name, &c.Description,
+				&c.SortOrder, &c.Active,
+				&c.IconEmoji, &c.Icon3DURL, &c.IconType,
+				&c.CreatedAt, &c.UpdatedAt,
+			); err != nil {
 				return err
 			}
 			out = append(out, c)
@@ -87,11 +94,18 @@ func (r *Repository) GetCategory(ctx context.Context, tenantID, id uuid.UUID) (*
 	var c Category
 	err := r.tx(ctx, tenantID, uuid.Nil, false, func(tx pgx.Tx) error {
 		const q = `
-			SELECT id, tenant_id, parent_id, name, COALESCE(description,''), sort_order, active, created_at, updated_at
+			SELECT id, tenant_id, parent_id, name, COALESCE(description,''),
+			       sort_order, active,
+			       icon_emoji, icon_3d_url, COALESCE(icon_type, 'emoji'),
+			       created_at, updated_at
 			FROM categories WHERE id = $1
 		`
-		return tx.QueryRow(ctx, q, id).Scan(&c.ID, &c.TenantID, &c.ParentID, &c.Name, &c.Description,
-			&c.SortOrder, &c.Active, &c.CreatedAt, &c.UpdatedAt)
+		return tx.QueryRow(ctx, q, id).Scan(
+			&c.ID, &c.TenantID, &c.ParentID, &c.Name, &c.Description,
+			&c.SortOrder, &c.Active,
+			&c.IconEmoji, &c.Icon3DURL, &c.IconType,
+			&c.CreatedAt, &c.UpdatedAt,
+		)
 	})
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {

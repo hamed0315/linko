@@ -37,6 +37,7 @@ func (h *Handler) Routes() chi.Router {
 func (h *Handler) PublicRoutes() chi.Router {
 	r := chi.NewRouter()
 	r.Get("/scan/{token}", h.scanQR)
+	r.Get("/resolve/{token}", h.resolveQR)
 	return r
 }
 
@@ -286,4 +287,22 @@ func (h *Handler) scanQR(w http.ResponseWriter, r *http.Request) {
 		"table":   t,
 		"session": sess,
 	})
+}
+
+func (h *Handler) resolveQR(w http.ResponseWriter, r *http.Request) {
+	token := chi.URLParam(r, "token")
+	if token == "" {
+		httputil.BadRequest(w, "missing_token", "token required")
+		return
+	}
+	res, err := h.svc.ScanByQRToken(r.Context(), token)
+	if err != nil {
+		if errors.Is(err, ErrTableNotFound) {
+			httputil.NotFound(w, "not_found", "table not found")
+			return
+		}
+		httputil.Internal(w, "scan_failed", err.Error())
+		return
+	}
+	httputil.JSON(w, http.StatusOK, res)
 }

@@ -7,32 +7,40 @@ import (
 	"github.com/go-chi/chi/v5"
 	chimw "github.com/go-chi/chi/v5/middleware"
 	"github.com/rsaas/backend/internal/auth"
+	"github.com/rsaas/backend/internal/business"
 	"github.com/rsaas/backend/internal/kitchen"
 	"github.com/rsaas/backend/internal/menu"
 	"github.com/rsaas/backend/internal/middleware"
 	"github.com/rsaas/backend/internal/observability"
 	"github.com/rsaas/backend/internal/order"
 	"github.com/rsaas/backend/internal/payment"
+	"github.com/rsaas/backend/internal/stats"
+	"github.com/rsaas/backend/internal/subscription"
 	"github.com/rsaas/backend/internal/table"
 	"github.com/rsaas/backend/internal/tenant"
+	"github.com/rsaas/backend/internal/upload"
 	"github.com/rsaas/backend/internal/waiter"
 )
 
 type Deps struct {
-	Logger      *observability.Logger
-	Metrics     *observability.Metrics
-	Tokens      *auth.TokenManager
-	AuthH       *auth.Handler
-	TenantH     *tenant.Handler
-	MenuH       *menu.Handler
-	TableH      *table.Handler
-	OrderH      *order.Handler
-	KitchenH    *kitchen.Handler
-	PaymentH    *payment.Handler
-	WaiterH     *waiter.Handler
-	CORSOrigins []string
-	RateRPS     int
-	RateBurst   int
+	Logger       *observability.Logger
+	Metrics      *observability.Metrics
+	Tokens       *auth.TokenManager
+	AuthH        *auth.Handler
+	BusinessH    *business.Handler
+	StatsH       *stats.Handler
+	TenantH      *tenant.Handler
+	MenuH        *menu.Handler
+	TableH       *table.Handler
+	OrderH       *order.Handler
+	KitchenH     *kitchen.Handler
+	PaymentH     *payment.Handler
+	WaiterH      *waiter.Handler
+	UploadH      *upload.Handler
+	SubscriptionH *subscription.Handler
+	CORSOrigins  []string
+	RateRPS      int
+	RateBurst    int
 }
 
 func New(d Deps) http.Handler {
@@ -56,6 +64,9 @@ func New(d Deps) http.Handler {
 		r.Method(http.MethodGet, "/metrics", d.Metrics.Handler())
 	}
 
+	fs := http.FileServer(http.Dir("uploads"))
+	r.Handle("/uploads/*", http.StripPrefix("/uploads/", fs))
+
 	r.Route("/api/v1", func(r chi.Router) {
 		r.Mount("/auth", d.AuthH.Routes())
 		r.Post("/tenants", d.TenantH.CreatePublic)
@@ -64,6 +75,15 @@ func New(d Deps) http.Handler {
 		r.Mount("/public/tables", d.TableH.PublicRoutes())
 		r.Mount("/public/orders", d.OrderH.PublicRoutes())
 		r.Mount("/public/waiter", d.WaiterH.PublicRoutes())
+		r.Mount("/public/subscription", d.SubscriptionH.PublicRoutes())
+		r.Mount("/public/business", d.BusinessH.PublicRoutes())
+
+		r.Group(func(r chi.Router) {
+			r.Use(middleware.RequireAuth(d.Tokens))
+
+			r.Mount("/upload", d.UploadH.Routes())
+			r.Mount("/business", d.BusinessH.Routes())
+		})
 
 		r.Group(func(r chi.Router) {
 			r.Use(middleware.RequireAuth(d.Tokens))
@@ -76,12 +96,20 @@ func New(d Deps) http.Handler {
 			r.Patch("/tenants/{id}", d.TenantH.Update)
 			r.Get("/tenants/{id}/branches", d.TenantH.ListBranches)
 			r.Post("/tenants/{id}/branches", d.TenantH.CreateBranch)
+			r.Patch("/tenants/{id}/branches/{branchID}", d.TenantH.UpdateBranch)
+			r.Mount("/stats", d.StatsH.Routes())
 			r.Mount("/menu", d.MenuH.Routes())
 			r.Mount("/tables", d.TableH.Routes())
 			r.Mount("/orders", d.OrderH.Routes())
 			r.Mount("/kitchen", d.KitchenH.Routes())
 			r.Mount("/payments", d.PaymentH.Routes())
 			r.Mount("/waiter", d.WaiterH.Routes())
+			r.Mount("/subscription", d.SubscriptionH.Routes())
+
+			r.Group(func(r chi.Router) {
+				r.Use(middleware.RequireSuperAdmin())
+				r.Mount("/admin/subscription", d.SubscriptionH.AdminRoutes())
+			})
 		})
 	})
 

@@ -190,3 +190,48 @@ func (h *Handler) createBranch(w http.ResponseWriter, r *http.Request) {
 
 	httputil.JSON(w, http.StatusCreated, b)
 }
+
+func (h *Handler) UpdateBranch(w http.ResponseWriter, r *http.Request) {
+	claims, ok := auth.ClaimsFromContext(r.Context())
+	if !ok {
+		httputil.Unauthorized(w, "no_claims", "missing claims")
+		return
+	}
+
+	tenantID, err := uuid.Parse(chi.URLParam(r, "id"))
+	if err != nil {
+		httputil.BadRequest(w, "invalid_id", "invalid tenant id")
+		return
+	}
+
+	branchID, err := uuid.Parse(chi.URLParam(r, "branchID"))
+	if err != nil {
+		httputil.BadRequest(w, "invalid_id", "invalid branch id")
+		return
+	}
+
+	if !claims.IsSuperAdmin {
+		if claims.TenantID == nil || *claims.TenantID != tenantID {
+			httputil.Forbidden(w, "forbidden", "cannot modify other tenants")
+			return
+		}
+	}
+
+	var in CreateBranchInput
+	if err := httputil.DecodeJSON(r, &in); err != nil {
+		httputil.BadRequest(w, "invalid_body", err.Error())
+		return
+	}
+
+	b, err := h.svc.UpdateBranch(r.Context(), tenantID, branchID, in)
+	if err != nil {
+		if errors.Is(err, ErrBranchNotFound) {
+			httputil.NotFound(w, "not_found", "branch not found")
+			return
+		}
+		httputil.BadRequest(w, "update_failed", err.Error())
+		return
+	}
+
+	httputil.JSON(w, http.StatusOK, b)
+}

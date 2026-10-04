@@ -108,3 +108,7 @@ func (s *Service) logAudit(ctx context.Context, tenantID, userID uuid.UUID, acti
 		ResourceID:   &resourceID,
 	})
 }
+
+func (s *Service) ScanByQRToken(ctx context.Context, token string) (*ScanResult, error) {
+	return s.repo.ScanByQRToken(ctx, token)
+}

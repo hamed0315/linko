@@ -213,6 +213,40 @@ func (r *Repository) CreateBranch(ctx context.Context, tenantID uuid.UUID, in Cr
 	return &b, nil
 }
 
+
+func (r *Repository) UpdateBranch(ctx context.Context, tenantID, branchID uuid.UUID, in CreateBranchInput) (*Branch, error) {
+	session := database.TenantSession{
+		TenantID: tenantID.String(),
+		UserID:   "00000000-0000-0000-0000-000000000000",
+		Role:     "system",
+		Bypass:   true,
+	}
+
+	var b Branch
+	err := r.pg.WithTenant(ctx, session, func(tx pgx.Tx) error {
+		const q = `
+			UPDATE branches SET
+				name = COALESCE(NULLIF($2, ''), name),
+				address = COALESCE(NULLIF($3, ''), address),
+				phone = COALESCE(NULLIF($4, ''), phone),
+				updated_at = now()
+			WHERE id = $1 AND tenant_id = $5
+			RETURNING id, tenant_id, name, COALESCE(address,''), COALESCE(phone,''), timezone, is_default, created_at, updated_at
+		`
+		return tx.QueryRow(ctx, q, branchID, in.Name, in.Address, in.Phone, tenantID).Scan(
+			&b.ID, &b.TenantID, &b.Name, &b.Address, &b.Phone,
+			&b.Timezone, &b.IsDefault, &b.CreatedAt, &b.UpdatedAt,
+		)
+	})
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, ErrBranchNotFound
+		}
+		return nil, fmt.Errorf("update branch: %w", err)
+	}
+	return &b, nil
+}
+
 func isUniqueViolation(err error) bool {
 	if err == nil {
 		return false

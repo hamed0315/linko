@@ -15,6 +15,9 @@ type Category struct {
 	Description string     `json:"description"`
 	SortOrder   int        `json:"sort_order"`
 	Active      bool       `json:"active"`
+	IconEmoji   *string    `json:"icon_emoji"`
+	Icon3DURL   *string    `json:"icon_3d_url"`
+	IconType    string     `json:"icon_type"`
 	CreatedAt   time.Time  `json:"created_at"`
 	UpdatedAt   time.Time  `json:"updated_at"`
 }

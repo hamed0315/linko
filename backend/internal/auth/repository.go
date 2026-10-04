@@ -102,6 +102,37 @@ func (r *Repository) FindUserByEmail(ctx context.Context, tenantID *uuid.UUID, e
 	return &u, nil
 }
 
+
+func (r *Repository) FindUserByEmailAnyTenant(ctx context.Context, email string) (*User, error) {
+	session := database.TenantSession{
+		UserID: "00000000-0000-0000-0000-000000000000",
+		Role:   "system",
+		Bypass: true,
+	}
+
+	var u User
+	err := r.pg.WithTenant(ctx, session, func(tx pgx.Tx) error {
+		const q = `
+			SELECT id, tenant_id, branch_id, email, password_hash, name, role, status, is_super_admin, last_login_at, created_at, updated_at
+			FROM users WHERE email = $1
+			ORDER BY is_super_admin DESC, created_at ASC
+			LIMIT 1
+		`
+		return tx.QueryRow(ctx, q, email).Scan(
+			&u.ID, &u.TenantID, &u.BranchID, &u.Email, &u.PasswordHash,
+			&u.Name, &u.Role, &u.Status, &u.IsSuperAdmin,
+			&u.LastLoginAt, &u.CreatedAt, &u.UpdatedAt,
+		)
+	})
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, ErrUserNotFound
+		}
+		return nil, fmt.Errorf("find user any tenant: %w", err)
+	}
+	return &u, nil
+}
+
 func (r *Repository) FindUserByID(ctx context.Context, tenantID *uuid.UUID, id uuid.UUID) (*User, error) {
 	session := database.TenantSession{
 		UserID: "00000000-0000-0000-0000-000000000000",

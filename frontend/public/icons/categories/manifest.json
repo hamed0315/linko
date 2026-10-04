@@ -1,0 +1,33 @@
+
+{
+  "groups": [
+    {
+      "slug": "hot-drinks",
+      "icons": ["coffee", "coffee-filter", "cappuccino", "latte", "tea", "tea-set", "hot-chocolate"]
+    },
+    {
+      "slug": "cold-drinks",
+      "icons": ["cold-drink", "shake", "juice", "smoothie"]
+    },
+    {
+      "slug": "dessert",
+      "icons": ["cake", "donut", "ice-cream", "waffle", "cupcake"]
+    },
+    {
+      "slug": "main-food",
+      "icons": ["burger", "pizza", "pasta", "sandwich", "kebab", "barbecue", "rice", "fish", "seafood"]
+    },
+    {
+      "slug": "fast-food",
+      "icons": ["burger", "pizza", "sandwich", "fried-chicken", "chicken-box", "hotdog", "nuggets", "fries"]
+    },
+    {
+      "slug": "snack",
+      "icons": ["fries", "salad", "veg-salad", "soup", "popcorn", "spring-roll", "samosa"]
+    },
+    {
+      "slug": "breakfast",
+      "icons": ["breakfast"]
+    }
+  ]
+}

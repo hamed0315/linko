@@ -103,3 +103,19 @@ func (s *Service) CreateBranch(ctx context.Context, tenantID uuid.UUID, in Creat
 
 	return b, nil
 }
+
+func (s *Service) UpdateBranch(ctx context.Context, tenantID, branchID uuid.UUID, in CreateBranchInput) (*Branch, error) {
+	b, err := s.repo.UpdateBranch(ctx, tenantID, branchID, in)
+	if err != nil {
+		return nil, err
+	}
+	if s.audit != nil {
+		_ = s.audit.Log(ctx, tenantID, audit.Entry{
+			ActorType:    "user",
+			Action:       "branch.update",
+			ResourceType: "branch",
+			ResourceID:   &b.ID,
+		})
+	}
+	return b, nil
+}

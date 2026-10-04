@@ -326,3 +326,31 @@ func (r *Repository) ListOpenSessions(ctx context.Context, tenantID uuid.UUID) (
 	})
 	return out, err
 }
+
+func (r *Repository) ScanByQRToken(ctx context.Context, token string) (*ScanResult, error) {
+	var out ScanResult
+	s := database.TenantSession{
+		UserID: "00000000-0000-0000-0000-000000000000",
+		Role:   "system",
+		Bypass: true,
+	}
+	err := r.pg.WithTenant(ctx, s, func(tx pgx.Tx) error {
+		const q = `
+			SELECT t.tenant_id, tn.slug, t.id, t.number, t.qr_token
+			FROM tables t
+			JOIN tenants tn ON tn.id = t.tenant_id
+			WHERE t.qr_token = $1 AND t.active = true
+			  AND tn.status = 'active'
+		`
+		return tx.QueryRow(ctx, q, token).Scan(
+			&out.TenantID, &out.TenantSlug, &out.TableID, &out.TableNo, &out.QrToken,
+		)
+	})
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, ErrTableNotFound
+		}
+		return nil, err
+	}
+	return &out, nil
+}
