@@ -6,8 +6,11 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	chimw "github.com/go-chi/chi/v5/middleware"
+	"github.com/rsaas/backend/internal/analytics"
 	"github.com/rsaas/backend/internal/auth"
+	"github.com/rsaas/backend/internal/blog"
 	"github.com/rsaas/backend/internal/business"
+	"github.com/rsaas/backend/internal/contact"
 	"github.com/rsaas/backend/internal/kitchen"
 	"github.com/rsaas/backend/internal/menu"
 	"github.com/rsaas/backend/internal/middleware"
@@ -27,6 +30,7 @@ type Deps struct {
 	Metrics      *observability.Metrics
 	Tokens       *auth.TokenManager
 	AuthH        *auth.Handler
+	AnalyticsH   *analytics.Handler
 	BusinessH    *business.Handler
 	StatsH       *stats.Handler
 	TenantH      *tenant.Handler
@@ -37,6 +41,8 @@ type Deps struct {
 	PaymentH     *payment.Handler
 	WaiterH      *waiter.Handler
 	UploadH      *upload.Handler
+	ContactH     *contact.Handler
+	BlogH        *blog.Handler
 	SubscriptionH *subscription.Handler
 	CORSOrigins  []string
 	RateRPS      int
@@ -77,6 +83,9 @@ func New(d Deps) http.Handler {
 		r.Mount("/public/waiter", d.WaiterH.PublicRoutes())
 		r.Mount("/public/subscription", d.SubscriptionH.PublicRoutes())
 		r.Mount("/public/business", d.BusinessH.PublicRoutes())
+		r.Mount("/public/contact", d.ContactH.PublicRoutes())
+		r.Mount("/public/analytics", d.AnalyticsH.PublicRoutes())
+		r.Mount("/public/blog", d.BlogH.PublicRoutes())
 
 		r.Group(func(r chi.Router) {
 			r.Use(middleware.RequireAuth(d.Tokens))
@@ -88,7 +97,11 @@ func New(d Deps) http.Handler {
 		r.Group(func(r chi.Router) {
 			r.Use(middleware.RequireAuth(d.Tokens))
 			r.Use(middleware.TenantResolver(middleware.TenantResolverConfig{
-				BypassPaths: []string{},
+				BypassPaths: []string{
+					"/api/v1/subscription/plans",
+					"/api/v1/subscription/payment-info",
+				},
+				OwnerChecker: d.BusinessH,
 			}))
 
 			r.Mount("/auth/me", d.AuthH.ProtectedRoutes())
@@ -109,6 +122,9 @@ func New(d Deps) http.Handler {
 			r.Group(func(r chi.Router) {
 				r.Use(middleware.RequireSuperAdmin())
 				r.Mount("/admin/subscription", d.SubscriptionH.AdminRoutes())
+				r.Mount("/admin/contact", d.ContactH.AdminRoutes())
+				r.Mount("/admin/analytics", d.AnalyticsH.AdminRoutes())
+				r.Mount("/admin/blog", d.BlogH.AdminRoutes())
 			})
 		})
 	})

@@ -51,7 +51,7 @@ export default function LoginPage() {
   return (
     <div className="rounded-2xl border border-border bg-card p-8">
       <div className="text-center mb-6">
-        <h1 className="text-2xl font-bold mb-1">ورود به Linko</h1>
+        <h1 className="text-2xl font-bold mb-1">ورود به QRMenu</h1>
         <p className="text-sm text-muted-foreground">
           به پنل مدیریت خوش آمدی
         </p>

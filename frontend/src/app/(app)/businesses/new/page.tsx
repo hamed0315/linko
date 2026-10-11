@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import useSWR from "swr";
 import {
@@ -15,14 +15,23 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import * as businessApi from "@/lib/api/business";
+import { useIsTWA } from "@/hooks/useIsTWA";
 import type { BusinessType } from "@/lib/api/business";
 import { cn } from "@/lib/utils";
 
 export default function NewBusinessPage() {
   const router = useRouter();
+  const isTWA = useIsTWA();
+
   const { data: types, isLoading } = useSWR("business-types", () =>
     businessApi.listBusinessTypes()
   );
+
+  useEffect(() => {
+    if (isTWA === true && typeof window !== "undefined") {
+      window.location.replace("/dashboard");
+    }
+  }, [isTWA]);
 
   const [step, setStep] = useState<1 | 2>(1);
   const [selectedType, setSelectedType] = useState<BusinessType | null>(null);
@@ -171,7 +180,7 @@ export default function NewBusinessPage() {
               <Label htmlFor="slug">آدرس اختصاصی</Label>
               <div className="flex items-center gap-2" dir="ltr">
                 <span className="text-xs text-muted-foreground whitespace-nowrap">
-                  linko.ir/m/
+                  qr-menus.ir/m/
                 </span>
                 <Input
                   id="slug"

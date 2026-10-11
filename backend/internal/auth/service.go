@@ -18,6 +18,7 @@ var (
 	ErrInvalidCredentials = errors.New("invalid credentials")
 	ErrUserInactive       = errors.New("user inactive")
 	ErrTokenRevoked       = errors.New("token revoked")
+	ErrEmailRequired      = errors.New("email required")
 )
 
 type Service struct {
@@ -30,10 +31,10 @@ func NewService(repo *Repository, tokens *TokenManager, auditSvc *audit.Service)
 	return &Service{repo: repo, tokens: tokens, audit: auditSvc}
 }
 
-func (s *Service) Register(ctx context.Context, tenantID uuid.UUID, in RegisterInput, userAgent, ip string) (*User, *TokenPair, error) {
+func (s *Service) Register(ctx context.Context, tenantID *uuid.UUID, in RegisterInput, userAgent, ip string) (*User, *TokenPair, error) {
 	in.Email = strings.ToLower(strings.TrimSpace(in.Email))
 	if in.Email == "" {
-		return nil, nil, errors.New("email required")
+		return nil, nil, ErrEmailRequired
 	}
 	if len(in.Password) < 8 {
 		return nil, nil, ErrPasswordTooShort
@@ -45,7 +46,7 @@ func (s *Service) Register(ctx context.Context, tenantID uuid.UUID, in RegisterI
 	}
 
 	u := &User{
-		TenantID:     &tenantID,
+		TenantID:     tenantID,
 		Email:        in.Email,
 		PasswordHash: hash,
 		Name:         in.Name,
@@ -53,8 +54,14 @@ func (s *Service) Register(ctx context.Context, tenantID uuid.UUID, in RegisterI
 		Status:       "active",
 	}
 
-	if err := s.repo.CreateUserWithTenant(ctx, tenantID, u); err != nil {
-		return nil, nil, err
+	if tenantID != nil {
+		if err := s.repo.CreateUserWithTenant(ctx, *tenantID, u); err != nil {
+			return nil, nil, err
+		}
+	} else {
+		if err := s.repo.CreateUser(ctx, u); err != nil {
+			return nil, nil, err
+		}
 	}
 
 	tokens, err := s.issueAndStore(ctx, u, userAgent, ip)
@@ -62,8 +69,8 @@ func (s *Service) Register(ctx context.Context, tenantID uuid.UUID, in RegisterI
 		return nil, nil, err
 	}
 
-	if s.audit != nil {
-		_ = s.audit.Log(ctx, tenantID, audit.Entry{
+	if s.audit != nil && tenantID != nil {
+		_ = s.audit.Log(ctx, *tenantID, audit.Entry{
 			ActorType:    "user",
 			ActorID:      &u.ID,
 			Action:       "user.register",
@@ -245,4 +252,23 @@ func (s *Service) issueAndStore(ctx context.Context, u *User, userAgent, ip stri
 func hashToken(token string) string {
 	sum := sha256.Sum256([]byte(token))
 	return hex.EncodeToString(sum[:])
+}
+
+
+func (s *Service) ChangePassword(ctx context.Context, userID uuid.UUID, tenantID *uuid.UUID, currentPwd, newPwd string) error {
+	u, err := s.repo.FindUserByID(ctx, tenantID, userID)
+	if err != nil {
+		return err
+	}
+
+	if err := VerifyPassword(u.PasswordHash, currentPwd); err != nil {
+		return errors.New("invalid_current_password")
+	}
+
+	hash, err := HashPassword(newPwd)
+	if err != nil {
+		return err
+	}
+
+	return s.repo.UpdatePassword(ctx, tenantID, userID, hash)
 }

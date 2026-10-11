@@ -21,15 +21,23 @@ export async function loginTenant(
   });
 }
 
+/**
+ * register — tenantID اختیاریه.
+ * اگه null باشه، کاربر بدون tenant ساخته می‌شه (خالی، بدون کافه).
+ * بعداً از پنل، کاربر می‌تونه کافه بسازه.
+ */
 export async function register(
-  tenantId: string,
+  tenantId: string | null,
   input: RegisterInput
 ): Promise<AuthResponse> {
+  const headers: Record<string, string> = {};
+  if (tenantId) headers["X-Tenant-ID"] = tenantId;
+
   return apiFetch<AuthResponse>("/auth/register", {
     method: "POST",
     body: input,
     skipAuth: true,
-    headers: { "X-Tenant-ID": tenantId },
+    headers,
   });
 }
 
@@ -41,5 +49,15 @@ export async function logout(refreshToken: string): Promise<void> {
   return apiFetch<void>("/auth/logout", {
     method: "POST",
     body: { refresh_token: refreshToken },
+  });
+}
+
+export async function changePassword(
+  currentPassword: string,
+  newPassword: string
+): Promise<void> {
+  return apiFetch<void>("/auth/me/change-password", {
+    method: "POST",
+    body: { current_password: currentPassword, new_password: newPassword },
   });
 }

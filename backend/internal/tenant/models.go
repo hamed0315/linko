@@ -40,9 +40,34 @@ type CreateTenantInput struct {
 }
 
 type UpdateTenantInput struct {
-	Name  *string `json:"name,omitempty"`
-	Plan  *string `json:"plan,omitempty"`
+	// اطلاعات پایه
+	Name     *string `json:"name,omitempty"`
+	NameEn   *string `json:"name_en,omitempty"`
+	Slug     *string `json:"slug,omitempty"`
+	Tagline  *string `json:"tagline,omitempty"`
+
+	// پلن و وضعیت (فقط ادمین)
+	Plan   *string `json:"plan,omitempty"`
 	Status *string `json:"status,omitempty"`
+
+	// ظاهر
+	AccentColor *string `json:"accent_color,omitempty"`
+	FontFamily  *string `json:"font_family,omitempty"`
+	LogoUrl     *string `json:"logo_url,omitempty"`
+	NameStyle   *string `json:"name_style,omitempty"`
+
+	// تماس
+	PhonePublic   *string `json:"phone_public,omitempty"`
+	AddressPublic *string `json:"address_public,omitempty"`
+	Latitude      *float64 `json:"latitude,omitempty"`
+	Longitude     *float64 `json:"longitude,omitempty"`
+
+	// شبکه‌های اجتماعی
+	InstagramUrl *string `json:"instagram_url,omitempty"`
+	TelegramUrl  *string `json:"telegram_url,omitempty"`
+	WhatsappUrl  *string `json:"whatsapp_url,omitempty"`
+	BaleUrl      *string `json:"bale_url,omitempty"`
+	XUrl         *string `json:"x_url,omitempty"`
 }
 
 type CreateBranchInput struct {

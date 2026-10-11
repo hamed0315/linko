@@ -213,8 +213,13 @@ func RequireRole(roles ...string) func(http.Handler) http.Handler {
 	}
 }
 
+type OwnerChecker interface {
+	IsOwner(ctx context.Context, businessID, userID uuid.UUID) (bool, error)
+}
+
 type TenantResolverConfig struct {
-	BypassPaths []string
+	BypassPaths  []string
+	OwnerChecker OwnerChecker
 }
 
 func TenantResolver(cfg TenantResolverConfig) func(http.Handler) http.Handler {
@@ -236,19 +241,61 @@ func TenantResolver(cfg TenantResolverConfig) func(http.Handler) http.Handler {
 				return
 			}
 
+			// اگه X-Business-ID اومده، همیشه اول اون رو در نظر بگیر
+			bidStr := r.Header.Get("X-Business-ID")
+
+			// حالت ۱: X-Business-ID هست
+			if bidStr != "" {
+				bid, err := uuid.Parse(bidStr)
+				if err != nil {
+					httputil.BadRequest(w, "invalid_business_id", "invalid X-Business-ID")
+					return
+				}
+
+				isSuper := claims.IsSuperAdmin
+
+				// غیر سوپرادمین → چک مالکیت
+				if !isSuper {
+					if cfg.OwnerChecker == nil {
+						httputil.Internal(w, "no_checker", "owner checker not configured")
+						return
+					}
+					owned, err := cfg.OwnerChecker.IsOwner(r.Context(), bid, claims.UserID)
+					if err != nil {
+						httputil.Internal(w, "ownership_check_failed", "could not verify ownership")
+						return
+					}
+					if !owned {
+						httputil.Forbidden(w, "not_owner", "you do not own this business")
+						return
+					}
+				}
+
+				newClaims := *claims
+				newClaims.TenantID = &bid
+				newCtx := auth.WithClaims(r.Context(), &newClaims)
+				newCtx = WithTenant(newCtx, bid, isSuper)
+				next.ServeHTTP(w, r.WithContext(newCtx))
+				return
+			}
+
+			// حالت ۲: سوپرادمین بدون X-Business-ID → bypass
 			if claims.IsSuperAdmin {
 				ctx := WithTenant(r.Context(), uuid.Nil, true)
 				next.ServeHTTP(w, r.WithContext(ctx))
 				return
 			}
 
-			if claims.TenantID == nil {
-				httputil.Forbidden(w, "no_tenant", "no tenant associated with user")
+			// حالت ۳: JWT خودش tenant داره
+			if claims.TenantID != nil {
+				ctx := WithTenant(r.Context(), *claims.TenantID, false)
+				next.ServeHTTP(w, r.WithContext(ctx))
 				return
 			}
 
-			ctx := WithTenant(r.Context(), *claims.TenantID, false)
-			next.ServeHTTP(w, r.WithContext(ctx))
+			// هیچی نداریم
+			httputil.Forbidden(w, "no_tenant", "no tenant associated with user")
+			return
 		})
 	}
 }

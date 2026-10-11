@@ -144,7 +144,7 @@ export default function BusinessTablesPage() {
         />
       )}
 
-      {qrTable && <QRDialog table={qrTable} onClose={() => setQrTable(null)} />}
+      {qrTable && <QRDialog table={qrTable} bizSlug={biz.slug} onClose={() => setQrTable(null)} />}
     </div>
   );
 }
@@ -163,15 +163,11 @@ function TableDialog({
   onSaved: () => void;
 }) {
   const [number, setNumber] = useState("");
-  const [capacity, setCapacity] = useState("4");
-  const [location, setLocation] = useState("");
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (open) {
       setNumber(edit?.number || "");
-      setCapacity(edit ? String(edit.capacity) : "4");
-      setLocation(edit?.location || "");
     }
   }, [open, edit]);
 
@@ -179,15 +175,16 @@ function TableDialog({
     if (!number.trim()) return;
     setSaving(true);
     try {
-      const cap = parseInt(capacity, 10) || 4;
+      const cap = edit?.capacity || 4;
+      const loc = edit?.location || "";
       if (edit) {
-        await tablesApi.updateTable(edit.id, { number, capacity: cap, location });
+        await tablesApi.updateTable(edit.id, { number, capacity: cap, location: loc });
       } else {
         await tablesApi.createTable({
           branch_id: branchId,
           number,
           capacity: cap,
-          location,
+          location: loc,
         });
       }
       onSaved();
@@ -202,7 +199,7 @@ function TableDialog({
     <Dialog open={open} onClose={onClose}>
       <DialogHeader
         title={edit ? "ویرایش میز" : "میز جدید"}
-        description="شماره میز و ظرفیت"
+        description="شماره میز"
       />
       <DialogBody>
         <div className="space-y-1.5">
@@ -213,25 +210,8 @@ function TableDialog({
             onChange={(e) => setNumber(e.target.value)}
             placeholder="۱"
             autoFocus
-          />
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="tbl-cap">ظرفیت (نفر)</Label>
-          <Input
-            id="tbl-cap"
-            type="number"
+            inputMode="numeric"
             dir="ltr"
-            value={capacity}
-            onChange={(e) => setCapacity(e.target.value)}
-          />
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="tbl-loc">موقعیت (اختیاری)</Label>
-          <Input
-            id="tbl-loc"
-            value={location}
-            onChange={(e) => setLocation(e.target.value)}
-            placeholder="کنار پنجره"
           />
         </div>
       </DialogBody>
@@ -247,13 +227,14 @@ function TableDialog({
   );
 }
 
-function QRDialog({ table, onClose }: { table: Table; onClose: () => void }) {
+function QRDialog({ table, bizSlug, onClose }: { table: Table; bizSlug: string; onClose: () => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [url, setUrl] = useState("");
 
   useEffect(() => {
-    const origin = typeof window !== "undefined" ? window.location.origin : "";
-    const menuUrl = `${origin}/m/${table.qr_token}`;
+    // ⚠️ QR باید به دامنه‌ی مشتری اشاره کنه، نه دامنه‌ی پنل
+    const customerDomain = process.env.NEXT_PUBLIC_SITE_URL || "https://qr-menus.ir";
+    const menuUrl = `${customerDomain}/${bizSlug}?t=${table.number}`;
     setUrl(menuUrl);
 
     if (canvasRef.current) {
@@ -263,7 +244,7 @@ function QRDialog({ table, onClose }: { table: Table; onClose: () => void }) {
         color: { dark: "#000000", light: "#ffffff" },
       });
     }
-  }, [table]);
+  }, [table, bizSlug]);
 
   function download() {
     if (!canvasRef.current) return;

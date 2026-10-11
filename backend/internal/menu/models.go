@@ -73,6 +73,9 @@ type CreateCategoryInput struct {
 	Name        string     `json:"name"`
 	Description string     `json:"description"`
 	SortOrder   int        `json:"sort_order"`
+	IconEmoji   string     `json:"icon_emoji,omitempty"`
+	Icon3dUrl   string     `json:"icon_3d_url,omitempty"`
+	IconType    string     `json:"icon_type,omitempty"`
 }
 
 type UpdateCategoryInput struct {
@@ -80,6 +83,9 @@ type UpdateCategoryInput struct {
 	Description *string `json:"description,omitempty"`
 	SortOrder   *int    `json:"sort_order,omitempty"`
 	Active      *bool   `json:"active,omitempty"`
+	IconEmoji   *string `json:"icon_emoji,omitempty"`
+	Icon3dUrl   *string `json:"icon_3d_url,omitempty"`
+	IconType    *string `json:"icon_type,omitempty"`
 }
 
 type CreateItemInput struct {

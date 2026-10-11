@@ -20,6 +20,8 @@ import * as menuApi from "@/lib/api/menu";
 import type { Category, Item } from "@/lib/api/menu";
 import { formatPrice } from "@/lib/utils";
 import { useBusinessContext } from "../business-context";
+import { ImageUploader } from "@/components/app/image-uploader";
+import { IconPicker } from "@/components/app/icon-picker";
 
 export default function BusinessMenuPage() {
   const biz = useBusinessContext();
@@ -261,12 +263,15 @@ function CategoryDialog({
 }) {
   const [name, setName] = useState("");
   const [desc, setDesc] = useState("");
+  const [icon3dUrl, setIcon3dUrl] = useState("");
   const [saving, setSaving] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
 
   useEffect(() => {
     if (open) {
       setName(edit?.name || "");
       setDesc(edit?.description || "");
+      setIcon3dUrl((edit as any)?.icon_3d_url || "");
     }
   }, [open, edit]);
 
@@ -274,10 +279,16 @@ function CategoryDialog({
     if (!name.trim()) return;
     setSaving(true);
     try {
+      const payload: any = { name, description: desc };
+      if (icon3dUrl) {
+        payload.icon_3d_url = icon3dUrl;
+        payload.icon_type = "3d";
+      }
+
       if (edit) {
-        await menuApi.updateCategory(edit.id, { name, description: desc });
+        await menuApi.updateCategory(edit.id, payload);
       } else {
-        await menuApi.createCategory({ name, description: desc });
+        await menuApi.createCategory(payload);
       }
       onSaved();
     } catch (e: any) {
@@ -288,41 +299,90 @@ function CategoryDialog({
   }
 
   return (
-    <Dialog open={open} onClose={onClose}>
-      <DialogHeader
-        title={edit ? "ویرایش دسته" : "دسته جدید"}
-        description="مثلاً نوشیدنی گرم، نوشیدنی سرد، غذا"
-      />
-      <DialogBody>
-        <div className="space-y-1.5">
-          <Label htmlFor="cat-name">نام دسته</Label>
-          <Input
-            id="cat-name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="نوشیدنی گرم"
-            autoFocus
+    <>
+      <Dialog open={open} onClose={onClose}>
+        <DialogHeader
+          title={edit ? "ویرایش دسته" : "دسته جدید"}
+          description="مثلاً نوشیدنی گرم، نوشیدنی سرد، غذا"
+        />
+        <DialogBody>
+          <div className="space-y-1.5">
+            <Label htmlFor="cat-name">نام دسته</Label>
+            <Input
+              id="cat-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="نوشیدنی گرم"
+              autoFocus
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label>آیکون</Label>
+            <button
+              type="button"
+              onClick={() => setPickerOpen(true)}
+              className="flex items-center gap-3 w-full p-3 rounded-xl border-2 border-dashed border-border hover:border-primary/50 hover:bg-muted/30 transition-colors"
+            >
+              {icon3dUrl ? (
+                <>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={icon3dUrl}
+                    alt="آیکون"
+                    className="w-12 h-12 object-contain"
+                  />
+                  <span className="text-sm text-muted-foreground">
+                    تغییر آیکون
+                  </span>
+                </>
+              ) : (
+                <>
+                  <div className="w-12 h-12 rounded-lg bg-muted flex items-center justify-center text-2xl">
+                    ☕
+                  </div>
+                  <span className="text-sm text-muted-foreground">
+                    انتخاب آیکون
+                  </span>
+                </>
+              )}
+            </button>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="cat-desc">توضیح (اختیاری)</Label>
+            <Input
+              id="cat-desc"
+              value={desc}
+              onChange={(e) => setDesc(e.target.value)}
+              placeholder="قهوه، چای، دمنوش"
+            />
+          </div>
+        </DialogBody>
+        <DialogFooter>
+          <Button variant="ghost" onClick={onClose}>
+            انصراف
+          </Button>
+          <Button onClick={save} disabled={saving || !name.trim()}>
+            {saving ? "در حال ذخیره..." : "ذخیره"}
+          </Button>
+        </DialogFooter>
+      </Dialog>
+
+      <Dialog open={pickerOpen} onClose={() => setPickerOpen(false)}>
+        <DialogHeader
+          title="انتخاب آیکون"
+          description="از بین دسته‌بندی‌ها آیکون مناسب رو انتخاب کن"
+        />
+        <DialogBody>
+          <IconPicker
+            value={icon3dUrl}
+            onChange={setIcon3dUrl}
+            onClose={() => setPickerOpen(false)}
           />
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="cat-desc">توضیح (اختیاری)</Label>
-          <Input
-            id="cat-desc"
-            value={desc}
-            onChange={(e) => setDesc(e.target.value)}
-            placeholder="قهوه، چای، دمنوش"
-          />
-        </div>
-      </DialogBody>
-      <DialogFooter>
-        <Button variant="ghost" onClick={onClose}>
-          انصراف
-        </Button>
-        <Button onClick={save} disabled={saving || !name.trim()}>
-          {saving ? "در حال ذخیره..." : "ذخیره"}
-        </Button>
-      </DialogFooter>
-    </Dialog>
+        </DialogBody>
+      </Dialog>
+    </>
   );
 }
 
@@ -426,16 +486,12 @@ function ItemDialog({
             placeholder="50000"
           />
         </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="item-img">آدرس عکس (اختیاری)</Label>
-          <Input
-            id="item-img"
-            dir="ltr"
-            value={imageUrl}
-            onChange={(e) => setImageUrl(e.target.value)}
-            placeholder="https://..."
-          />
-        </div>
+        <ImageUploader
+          value={imageUrl}
+          onChange={setImageUrl}
+          kind="item"
+          label="عکس آیتم"
+        />
         {edit && (
           <label className="flex items-center gap-2 text-sm cursor-pointer">
             <input

@@ -25,3 +25,17 @@ volumes/
 *.bak
 *.tmp
 coverage/
+
+# env backups (security)
+.env.*
+!.env.example
+*.env
+*.env.*
+
+# env backups (security)
+.env.*
+!.env.example
+*.env
+*.env.*
+backend/api
+bin/

@@ -1,33 +1,323 @@
-
 {
+  "version": 3,
   "groups": [
     {
-      "slug": "hot-drinks",
-      "icons": ["coffee", "coffee-filter", "cappuccino", "latte", "tea", "tea-set", "hot-chocolate"]
+      "slug": "drinks-hot",
+      "name": "نوشیدنی گرم",
+      "folder": "01-drinks-hot",
+      "icons": [
+        {
+          "id": "coffee",
+          "name": "قهوه"
+        },
+        {
+          "id": "espresso",
+          "name": "اسپرسو"
+        },
+        {
+          "id": "cappuccino",
+          "name": "کاپوچینو"
+        },
+        {
+          "id": "latte",
+          "name": "لاته"
+        },
+        {
+          "id": "affogato",
+          "name": "آفوگاتو"
+        },
+        {
+          "id": "coffee-filter",
+          "name": "قهوه فیلتر"
+        },
+        {
+          "id": "coffee-beans",
+          "name": "دانه قهوه"
+        },
+        {
+          "id": "tea",
+          "name": "چای"
+        },
+        {
+          "id": "tea-set",
+          "name": "چای سنتی"
+        },
+        {
+          "id": "hot-chocolate",
+          "name": "هات چاکلت"
+        }
+      ]
     },
     {
-      "slug": "cold-drinks",
-      "icons": ["cold-drink", "shake", "juice", "smoothie"]
-    },
-    {
-      "slug": "dessert",
-      "icons": ["cake", "donut", "ice-cream", "waffle", "cupcake"]
-    },
-    {
-      "slug": "main-food",
-      "icons": ["burger", "pizza", "pasta", "sandwich", "kebab", "barbecue", "rice", "fish", "seafood"]
-    },
-    {
-      "slug": "fast-food",
-      "icons": ["burger", "pizza", "sandwich", "fried-chicken", "chicken-box", "hotdog", "nuggets", "fries"]
-    },
-    {
-      "slug": "snack",
-      "icons": ["fries", "salad", "veg-salad", "soup", "popcorn", "spring-roll", "samosa"]
+      "slug": "drinks-cold",
+      "name": "نوشیدنی سرد",
+      "folder": "02-drinks-cold",
+      "icons": [
+        {
+          "id": "shake",
+          "name": "شیک"
+        },
+        {
+          "id": "smoothie",
+          "name": "اسموتی"
+        },
+        {
+          "id": "frappe",
+          "name": "فراپه"
+        },
+        {
+          "id": "chocolate",
+          "name": "شکلات سرد"
+        },
+        {
+          "id": "mojito",
+          "name": "موهیتو"
+        },
+        {
+          "id": "cocktail",
+          "name": "کوکتل"
+        },
+        {
+          "id": "mocktail",
+          "name": "ماکتل"
+        }
+      ]
     },
     {
       "slug": "breakfast",
-      "icons": ["breakfast"]
+      "name": "صبحانه",
+      "folder": "03-breakfast",
+      "icons": [
+        {
+          "id": "breakfast",
+          "name": "صبحانه"
+        },
+        {
+          "id": "breakfast-plate",
+          "name": "بشقاب صبحانه"
+        }
+      ]
+    },
+    {
+      "slug": "appetizer",
+      "name": "پیش‌غذا",
+      "folder": "04-appetizer",
+      "icons": [
+        {
+          "id": "fries",
+          "name": "سیب‌زمینی"
+        },
+        {
+          "id": "mozzarella",
+          "name": "پنیر سوخاری"
+        },
+        {
+          "id": "nachos",
+          "name": "ناچوز"
+        },
+        {
+          "id": "samosa",
+          "name": "سمبوسه"
+        },
+        {
+          "id": "spring-roll",
+          "name": "اسپرینگ رول"
+        }
+      ]
+    },
+    {
+      "slug": "main",
+      "name": "غذای اصلی",
+      "folder": "05-main",
+      "icons": [
+        {
+          "id": "kebab",
+          "name": "کباب"
+        },
+        {
+          "id": "barbecue",
+          "name": "باربیکیو"
+        },
+        {
+          "id": "rice",
+          "name": "چلو"
+        },
+        {
+          "id": "pasta",
+          "name": "پاستا"
+        }
+      ]
+    },
+    {
+      "slug": "fast-food",
+      "name": "فست‌فود",
+      "folder": "06-fast-food",
+      "icons": [
+        {
+          "id": "burger",
+          "name": "برگر"
+        },
+        {
+          "id": "burger-2",
+          "name": "برگر ۲"
+        },
+        {
+          "id": "burger-cheese",
+          "name": "برگر پنیری"
+        },
+        {
+          "id": "burger-deluxe",
+          "name": "برگر ویژه"
+        },
+        {
+          "id": "pizza",
+          "name": "پیتزا"
+        },
+        {
+          "id": "pizza-2",
+          "name": "پیتزا ۲"
+        },
+        {
+          "id": "pizza-3",
+          "name": "پیتزا ۳"
+        },
+        {
+          "id": "pizza-4",
+          "name": "پیتزا ۴"
+        },
+        {
+          "id": "pizza-5",
+          "name": "پیتزا ۵"
+        },
+        {
+          "id": "pizza-6",
+          "name": "پیتزا ۶"
+        },
+        {
+          "id": "pizza-7",
+          "name": "پیتزا ۷"
+        },
+        {
+          "id": "pizza-slice-1",
+          "name": "برش پیتزا"
+        },
+        {
+          "id": "pizza-slice-2",
+          "name": "برش پیتزا ۲"
+        },
+        {
+          "id": "pizza-slice-3",
+          "name": "برش پیتزا ۳"
+        },
+        {
+          "id": "sandwich",
+          "name": "ساندویچ"
+        },
+        {
+          "id": "hotdog",
+          "name": "هات‌داگ"
+        },
+        {
+          "id": "fried-chicken",
+          "name": "مرغ سوخاری"
+        },
+        {
+          "id": "chicken-box",
+          "name": "باکس مرغ"
+        },
+        {
+          "id": "nuggets",
+          "name": "ناگت"
+        },
+        {
+          "id": "fries",
+          "name": "سیب‌زمینی"
+        },
+        {
+          "id": "fries-2",
+          "name": "سیب‌زمینی ۲"
+        },
+        {
+          "id": "fast-food-1",
+          "name": "فست‌فود ۱"
+        },
+        {
+          "id": "fast-food-2",
+          "name": "فست‌فود ۲"
+        },
+        {
+          "id": "fast-food-3",
+          "name": "فست‌فود ۳"
+        },
+        {
+          "id": "fast-food-4",
+          "name": "فست‌فود ۴"
+        }
+      ]
+    },
+    {
+      "slug": "seafood",
+      "name": "غذای دریایی",
+      "folder": "07-seafood",
+      "icons": [
+        {
+          "id": "fish",
+          "name": "ماهی"
+        },
+        {
+          "id": "seafood",
+          "name": "میگو و صدف"
+        }
+      ]
+    },
+    {
+      "slug": "salad",
+      "name": "سالاد و سوپ",
+      "folder": "08-salad",
+      "icons": [
+        {
+          "id": "salad",
+          "name": "سالاد"
+        },
+        {
+          "id": "veg-salad",
+          "name": "سالاد سبزیجات"
+        },
+        {
+          "id": "soup",
+          "name": "سوپ"
+        }
+      ]
+    },
+    {
+      "slug": "dessert",
+      "name": "دسر",
+      "folder": "09-dessert",
+      "icons": [
+        {
+          "id": "cake",
+          "name": "کیک"
+        },
+        {
+          "id": "donut",
+          "name": "دونات"
+        },
+        {
+          "id": "ice-cream",
+          "name": "بستنی"
+        }
+      ]
+    },
+    {
+      "slug": "snack",
+      "name": "میان‌وعده",
+      "folder": "10-snack",
+      "icons": [
+        {
+          "id": "popcorn",
+          "name": "پاپ‌کورن"
+        }
+      ]
     }
   ]
 }

@@ -20,6 +20,7 @@ type Config struct {
 	RateLimit   RateLimit
 	CORS        CORS
 	SuperAdmin  SuperAdmin
+	Storage     Storage
 }
 
 type JWT struct {
@@ -41,6 +42,15 @@ type CORS struct {
 type SuperAdmin struct {
 	Email    string
 	Password string
+}
+
+type Storage struct {
+	AccessKey string
+	SecretKey string
+	Endpoint  string
+	Bucket    string
+	Region    string
+	PublicURL string
 }
 
 func Load() (*Config, error) {
@@ -68,6 +78,14 @@ func Load() (*Config, error) {
 		SuperAdmin: SuperAdmin{
 			Email:    os.Getenv("SUPER_ADMIN_EMAIL"),
 			Password: os.Getenv("SUPER_ADMIN_PASSWORD"),
+		},
+		Storage: Storage{
+			AccessKey: os.Getenv("ARVAN_ACCESS_KEY"),
+			SecretKey: os.Getenv("ARVAN_SECRET_KEY"),
+			Endpoint:  getString("ARVAN_ENDPOINT", "s3.ir-thr-at1.arvanstorage.ir"),
+			Bucket:    os.Getenv("ARVAN_BUCKET"),
+			Region:    getString("ARVAN_REGION", "ir-thr-at1"),
+			PublicURL: os.Getenv("ARVAN_PUBLIC_URL"),
 		},
 	}
 

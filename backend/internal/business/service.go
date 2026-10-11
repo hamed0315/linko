@@ -71,3 +71,7 @@ func (s *Service) GetBranding(ctx context.Context, tenantID uuid.UUID) (*Brandin
 func (s *Service) GetBrandingBySlug(ctx context.Context, slug string) (*Branding, error) {
 	return s.repo.GetBrandingBySlug(ctx, slug)
 }
+
+func (s *Service) IsOwner(ctx context.Context, businessID, userID uuid.UUID) (bool, error) {
+	return s.repo.IsOwner(ctx, businessID, userID)
+}

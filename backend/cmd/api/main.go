@@ -12,8 +12,11 @@ import (
 
 	"github.com/joho/godotenv"
 	"github.com/rsaas/backend/internal/audit"
+	"github.com/rsaas/backend/internal/analytics"
 	"github.com/rsaas/backend/internal/auth"
+	"github.com/rsaas/backend/internal/blog"
 	"github.com/rsaas/backend/internal/business"
+	"github.com/rsaas/backend/internal/contact"
 	"github.com/rsaas/backend/internal/config"
 	"github.com/rsaas/backend/internal/database"
 	"github.com/rsaas/backend/internal/kitchen"
@@ -23,6 +26,7 @@ import (
 	"github.com/rsaas/backend/internal/payment"
 	"github.com/rsaas/backend/internal/router"
 	"github.com/rsaas/backend/internal/stats"
+	"github.com/rsaas/backend/internal/storage"
 	"github.com/rsaas/backend/internal/subscription"
 	"github.com/rsaas/backend/internal/table"
 	"github.com/rsaas/backend/internal/tenant"
@@ -67,6 +71,7 @@ func main() {
 	authRepo := auth.NewRepository(pg)
 	authSvc := auth.NewService(authRepo, tokens, auditSvc)
 	authH := auth.NewHandler(authSvc)
+	analyticsH := analytics.NewHandler(pg)
 
 	tenantRepo := tenant.NewRepository(pg)
 	tenantSvc := tenant.NewService(tenantRepo, auditSvc)
@@ -98,13 +103,29 @@ func main() {
 	waiterSvc := waiter.NewService(waiterRepo, auditSvc)
 	waiterH := waiter.NewHandler(waiterSvc)
 
-	uploadH := upload.NewHandler("http://localhost:8080")
+	storageSvc, err := storage.NewArvan(rootCtx, storage.ArvanConfig{
+		AccessKey: cfg.Storage.AccessKey,
+		SecretKey: cfg.Storage.SecretKey,
+		Endpoint:  cfg.Storage.Endpoint,
+		Bucket:    cfg.Storage.Bucket,
+		Region:    cfg.Storage.Region,
+		PublicURL: cfg.Storage.PublicURL,
+	})
+	if err != nil {
+		log.Error("storage init failed: " + err.Error())
+		os.Exit(1)
+	}
+
+	uploadH := upload.NewHandler(storageSvc)
 
 	businessRepo := business.NewRepository(pg)
 	businessSvc := business.NewService(businessRepo)
 	businessH := business.NewHandler(businessSvc)
 
 	statsH := stats.NewHandler(pg)
+
+	contactH := contact.NewHandler(pg)
+	blogH := blog.NewHandler(pg)
 
 	subRepo := subscription.NewRepository(pg)
 	subSvc := subscription.NewService(subRepo, auditSvc)
@@ -116,6 +137,7 @@ func main() {
 		Metrics:     metrics,
 		Tokens:      tokens,
 		AuthH:       authH,
+		AnalyticsH:  analyticsH,
 		BusinessH:   businessH,
 		StatsH:      statsH,
 		TenantH:     tenantH,
@@ -126,6 +148,8 @@ func main() {
 		PaymentH:    paymentH,
 		WaiterH:     waiterH,
 		UploadH:      uploadH,
+		ContactH:     contactH,
+		BlogH:        blogH,
 		SubscriptionH: subH,
 		CORSOrigins: cfg.CORS.AllowedOrigins,
 		RateRPS:     cfg.RateLimit.RPS,

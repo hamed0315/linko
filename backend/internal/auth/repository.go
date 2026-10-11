@@ -27,19 +27,27 @@ func NewRepository(pg *database.Postgres) *Repository {
 }
 
 func (r *Repository) CreateUser(ctx context.Context, u *User) error {
-	const q = `
-		INSERT INTO users (tenant_id, branch_id, email, password_hash, name, role, status, is_super_admin)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-		RETURNING id, created_at, updated_at
-	`
-	err := r.pg.Pool.QueryRow(ctx, q,
-		u.TenantID, u.BranchID, u.Email, u.PasswordHash,
-		u.Name, u.Role, u.Status, u.IsSuperAdmin,
-	).Scan(&u.ID, &u.CreatedAt, &u.UpdatedAt)
-	if err != nil {
-		return fmt.Errorf("create user: %w", err)
+	// کاربر بدون tenant — با bypass=true چون RLS tenant_id اجباری می‌کنه
+	session := database.TenantSession{
+		UserID: "00000000-0000-0000-0000-000000000000",
+		Role:   "system",
+		Bypass: true,
 	}
-	return nil
+	return r.pg.WithTenant(ctx, session, func(tx pgx.Tx) error {
+		const q = `
+			INSERT INTO users (tenant_id, branch_id, email, password_hash, name, role, status, is_super_admin)
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+			RETURNING id, created_at, updated_at
+		`
+		err := tx.QueryRow(ctx, q,
+			u.TenantID, u.BranchID, u.Email, u.PasswordHash,
+			u.Name, u.Role, u.Status, u.IsSuperAdmin,
+		).Scan(&u.ID, &u.CreatedAt, &u.UpdatedAt)
+		if err != nil {
+			return fmt.Errorf("create user: %w", err)
+		}
+		return nil
+	})
 }
 
 func (r *Repository) CreateUserWithTenant(ctx context.Context, tenantID uuid.UUID, u *User) error {
@@ -265,4 +273,20 @@ func (r *Repository) PurgeExpiredSessions(ctx context.Context) (int64, error) {
 		return nil
 	})
 	return n, err
+}
+
+
+func (r *Repository) UpdatePassword(ctx context.Context, tenantID *uuid.UUID, userID uuid.UUID, hash string) error {
+	session := database.TenantSession{
+		UserID: "00000000-0000-0000-0000-000000000000",
+		Role:   "system",
+		Bypass: true,
+	}
+	if tenantID != nil {
+		session.TenantID = tenantID.String()
+	}
+	return r.pg.WithTenant(ctx, session, func(tx pgx.Tx) error {
+		_, err := tx.Exec(ctx, `UPDATE users SET password_hash = $2, updated_at = now() WHERE id = $1`, userID, hash)
+		return err
+	})
 }

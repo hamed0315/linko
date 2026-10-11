@@ -16,10 +16,13 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import * as businessApi from "@/lib/api/business";
 import { useAuthStore } from "@/stores/auth";
+import { useIsTWA } from "@/hooks/useIsTWA";
+import { InstallAppCTA } from "@/components/app/install-app-cta";
 import { cn, toPersianDigits } from "@/lib/utils";
 
 export default function DashboardPage() {
   const user = useAuthStore((s) => s.user);
+  const isTWA = useIsTWA();
   const { data: businesses, isLoading, mutate } = useSWR(
     "my-businesses",
     () => businessApi.listMyBusinesses()
@@ -55,12 +58,17 @@ export default function DashboardPage() {
             کسب‌وکارهای خود را مدیریت کن
           </p>
         </div>
-        <Link href="/businesses/new">
-          <Button className="gap-1">
-            <Plus className="w-4 h-4" />
-            کسب‌وکار جدید
-          </Button>
-        </Link>
+        <div className="flex items-center gap-2 flex-wrap">
+          <InstallAppCTA variant="button" />
+          {isTWA !== true && (
+            <Link href="/businesses/new">
+              <Button className="gap-1">
+                <Plus className="w-4 h-4" />
+                کسب‌وکار جدید
+              </Button>
+            </Link>
+          )}
+        </div>
       </div>
 
       {businesses && businesses.length > 0 ? (
@@ -81,13 +89,13 @@ export default function DashboardPage() {
           </div>
         </>
       ) : (
-        <EmptyState />
+        <EmptyState isTWA={isTWA === true} />
       )}
     </div>
   );
 }
 
-function EmptyState() {
+function EmptyState({ isTWA }: { isTWA: boolean }) {
   return (
     <Card className="p-12 text-center">
       <div className="w-20 h-20 mx-auto rounded-3xl bg-primary/10 flex items-center justify-center text-4xl mb-6">
@@ -114,12 +122,14 @@ function EmptyState() {
         ))}
       </div>
 
-      <Link href="/businesses/new">
-        <Button size="lg" className="gap-2">
-          <Plus className="w-4 h-4" />
-          ساخت اولین کسب‌وکار
-        </Button>
-      </Link>
+      {isTWA !== true && (
+        <Link href="/businesses/new">
+          <Button size="lg" className="gap-2">
+            <Plus className="w-4 h-4" />
+            ساخت اولین کسب‌وکار
+          </Button>
+        </Link>
+      )}
     </Card>
   );
 }

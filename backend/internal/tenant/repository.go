@@ -131,14 +131,36 @@ func (r *Repository) UpdateTenant(ctx context.Context, id uuid.UUID, in UpdateTe
 	err := r.pg.WithTenant(ctx, session, func(tx pgx.Tx) error {
 		const q = `
 			UPDATE tenants SET
-				name   = COALESCE($2, name),
-				plan   = COALESCE($3, plan),
-				status = COALESCE($4, status),
+				name            = COALESCE($2,  name),
+				name_en         = COALESCE($3,  name_en),
+				slug            = COALESCE($4,  slug),
+				tagline         = COALESCE($5,  tagline),
+				plan            = COALESCE($6,  plan),
+				status          = COALESCE($7,  status),
+				accent_color    = COALESCE($8,  accent_color),
+				font_family     = COALESCE($9,  font_family),
+				logo_url        = COALESCE($10, logo_url),
+				name_style      = COALESCE($11, name_style),
+				phone_public    = COALESCE($12, phone_public),
+				address_public  = COALESCE($13, address_public),
+				latitude        = COALESCE($14, latitude),
+				longitude       = COALESCE($15, longitude),
+				instagram_url   = COALESCE($16, instagram_url),
+				telegram_url    = COALESCE($17, telegram_url),
+				whatsapp_url    = COALESCE($18, whatsapp_url),
+				bale_url        = COALESCE($19, bale_url),
+				x_url           = COALESCE($20, x_url),
 				updated_at = now()
-			WHERE id = $1
+			WHERE id = $1 AND deleted_at IS NULL
 			RETURNING id, name, slug, type, plan, status, owner_email, created_at, updated_at
 		`
-		return tx.QueryRow(ctx, q, id, in.Name, in.Plan, in.Status).Scan(
+		return tx.QueryRow(ctx, q, id,
+			in.Name, in.NameEn, in.Slug, in.Tagline,
+			in.Plan, in.Status,
+			in.AccentColor, in.FontFamily, in.LogoUrl, in.NameStyle,
+			in.PhonePublic, in.AddressPublic, in.Latitude, in.Longitude,
+			in.InstagramUrl, in.TelegramUrl, in.WhatsappUrl, in.BaleUrl, in.XUrl,
+		).Scan(
 			&t.ID, &t.Name, &t.Slug, &t.Type, &t.Plan,
 			&t.Status, &t.OwnerEmail, &t.CreatedAt, &t.UpdatedAt,
 		)

@@ -8,6 +8,7 @@ import {
   clearTokens,
   getAccessToken,
   getRefreshToken,
+  ApiRequestError,
 } from "@/lib/api/client";
 import * as authApi from "@/lib/api/auth";
 
@@ -17,43 +18,29 @@ interface AuthState {
   loading: boolean;
   initialized: boolean;
   login: (email: string, password: string) => Promise<void>;
-  loginWithTenant: (
-    tenantId: string,
-    email: string,
-    password: string
-  ) => Promise<void>;
-  registerAndLogin: (
-    tenantId: string,
-    email: string,
-    password: string,
-    name: string
-  ) => Promise<void>;
+  loginWithTenant: (tenantId: string, email: string, password: string) => Promise<void>;
+  registerUser: (email: string, password: string, name: string) => Promise<void>;
   setUser: (user: User | null) => void;
   setTenant: (tenant: Tenant | null) => void;
   logout: () => Promise<void>;
   bootstrap: () => Promise<void>;
 }
 
-function saveTenant(t: Tenant | null) {
-  if (typeof window === "undefined") return;
-  if (t) localStorage.setItem("tenant", JSON.stringify(t));
-  else localStorage.removeItem("tenant");
-}
-
-function loadTenant(): Tenant | null {
+function ls(key: string, val?: any) {
   if (typeof window === "undefined") return null;
-  const raw = localStorage.getItem("tenant");
-  if (!raw) return null;
   try {
-    return JSON.parse(raw);
-  } catch {
-    return null;
-  }
+    if (val === undefined) {
+      const v = localStorage.getItem(key);
+      return v ? JSON.parse(v) : null;
+    }
+    localStorage.setItem(key, JSON.stringify(val));
+  } catch {}
+  return null;
 }
 
 export const useAuthStore = create<AuthState>((set, get) => ({
-  user: null,
-  tenant: null,
+  user: ls("auth_user"),
+  tenant: ls("tenant"),
   loading: false,
   initialized: false,
 
@@ -62,7 +49,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     try {
       const res = await authApi.login({ email, password });
       setTokens(res.tokens.access_token, res.tokens.refresh_token);
-      set({ user: res.user });
+      ls("auth_user", res.user);
+      set({ user: res.user, initialized: true });
     } finally {
       set({ loading: false });
     }
@@ -73,29 +61,32 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     try {
       const res = await authApi.loginTenant(tenantId, { email, password });
       setTokens(res.tokens.access_token, res.tokens.refresh_token);
-      set({ user: res.user });
+      ls("auth_user", res.user);
+      set({ user: res.user, initialized: true });
     } finally {
       set({ loading: false });
     }
   },
 
-  async registerAndLogin(tenantId, email, password, name) {
+  async registerUser(email, password, name) {
     set({ loading: true });
     try {
-      const res = await authApi.register(tenantId, { email, password, name });
+      const res = await authApi.register(null, { email, password, name });
       setTokens(res.tokens.access_token, res.tokens.refresh_token);
-      set({ user: res.user });
+      ls("auth_user", res.user);
+      set({ user: res.user, initialized: true });
     } finally {
       set({ loading: false });
     }
   },
 
   setUser(user) {
+    ls("auth_user", user);
     set({ user });
   },
 
   setTenant(tenant) {
-    saveTenant(tenant);
+    ls("tenant", tenant);
     set({ tenant });
   },
 
@@ -107,8 +98,13 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       } catch {}
     }
     clearTokens();
-    saveTenant(null);
-    set({ user: null, tenant: null });
+    if (typeof window !== "undefined") {
+      try {
+        localStorage.removeItem("auth_user");
+        localStorage.removeItem("tenant");
+      } catch {}
+    }
+    set({ user: null, tenant: null, initialized: true });
   },
 
   async bootstrap() {
@@ -120,14 +116,34 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       return;
     }
 
+    // کاربر از localStorage خونده شده — کاربر رو login‌شده حساب کن
+    const cachedUser = ls("auth_user");
+    const cachedTenant = ls("tenant");
+    if (cachedUser) {
+      set({ user: cachedUser, tenant: cachedTenant, initialized: true });
+    }
+
+    // بعد تو background تازه‌سازی کن
     try {
       const user = await authApi.me();
-      const tenant = loadTenant();
-      set({ user, tenant });
-    } catch {
-      clearTokens();
-      saveTenant(null);
-      set({ user: null });
+      ls("auth_user", user);
+      set({ user });
+    } catch (e) {
+      const isAuthError =
+        e instanceof ApiRequestError &&
+        (e.status === 401);
+
+      if (isAuthError) {
+        clearTokens();
+        if (typeof window !== "undefined") {
+          try {
+            localStorage.removeItem("auth_user");
+            localStorage.removeItem("tenant");
+          } catch {}
+        }
+        set({ user: null, tenant: null });
+      }
+      // اگه خطای شبکه بود → کاری نکن، همون cached بمونه
     } finally {
       set({ initialized: true });
     }

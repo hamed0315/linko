@@ -2,22 +2,18 @@
 package upload
 
 import (
-	"crypto/rand"
-	"encoding/hex"
-	"fmt"
-	"io"
+	"context"
 	"net/http"
-	"os"
 	"path/filepath"
 	"strings"
-	"time"
 
+	"github.com/go-chi/chi/v5"
 	"github.com/rsaas/backend/internal/auth"
 	"github.com/rsaas/backend/internal/httputil"
+	"github.com/rsaas/backend/internal/storage"
 )
 
 const maxUploadSize = 5 << 20
-const uploadDir = "uploads"
 
 var allowedExts = map[string]bool{
 	".jpg":  true,
@@ -28,28 +24,20 @@ var allowedExts = map[string]bool{
 }
 
 type Handler struct {
-	baseURL string
+	storage *storage.Storage
 }
 
-func NewHandler(baseURL string) *Handler {
-	if baseURL == "" {
-		baseURL = "http://localhost:8080"
-	}
-	return &Handler{baseURL: baseURL}
+func NewHandler(st *storage.Storage) *Handler {
+	return &Handler{storage: st}
 }
 
 func (h *Handler) Routes() http.Handler {
-	mux := http.NewServeMux()
-	mux.HandleFunc("/image", h.uploadImage)
-	return mux
+	r := chi.NewRouter()
+	r.Post("/image", h.uploadImage)
+	return r
 }
 
 func (h *Handler) uploadImage(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodPost {
-		httputil.BadRequest(w, "method", "POST only")
-		return
-	}
-
 	claims, ok := auth.ClaimsFromContext(r.Context())
 	if !ok {
 		httputil.Unauthorized(w, "no_claims", "login required")
@@ -75,38 +63,29 @@ func (h *Handler) uploadImage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	userDir := filepath.Join(uploadDir, "users", claims.UserID.String())
-	if err := os.MkdirAll(userDir, 0755); err != nil {
-		httputil.Internal(w, "mkdir", err.Error())
-		return
+	kind := r.FormValue("kind")
+	if kind == "" {
+		kind = "misc"
 	}
 
-	name := randomName() + ext
-	dst := filepath.Join(userDir, name)
+	userID := claims.UserID.String()
+	name := storage.RandomName(ext)
+	key := storage.BuildKey("users", userID, kind, name)
+	contentType := storage.ContentTypeFromExt(header.Filename)
 
-	out, err := os.Create(dst)
+	ctx, cancel := context.WithTimeout(r.Context(), 30_000_000_000)
+	defer cancel()
+
+	url, err := h.storage.PutMultipart(ctx, key, file, contentType)
 	if err != nil {
-		httputil.Internal(w, "create", err.Error())
+		httputil.Internal(w, "upload_failed", err.Error())
 		return
 	}
-	defer out.Close()
-
-	if _, err := io.Copy(out, file); err != nil {
-		httputil.Internal(w, "copy", err.Error())
-		return
-	}
-
-	url := fmt.Sprintf("%s/uploads/users/%s/%s", h.baseURL, claims.UserID.String(), name)
 
 	httputil.JSON(w, http.StatusOK, map[string]any{
 		"url":      url,
+		"key":      key,
 		"filename": name,
 		"size":     header.Size,
 	})
-}
-
-func randomName() string {
-	b := make([]byte, 12)
-	_, _ = rand.Read(b)
-	return fmt.Sprintf("%d-%s", time.Now().Unix(), hex.EncodeToString(b))
 }

@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -10,83 +10,79 @@ import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ApiRequestError } from "@/lib/api/client";
-import * as tenantApi from "@/lib/api/tenant";
 import { useAuthStore } from "@/stores/auth";
-import type { Tenant } from "@/lib/api/types";
+import { useIsTWA } from "@/hooks/useIsTWA";
+import { ApiRequestError } from "@/lib/api/client";
 
 const schema = z.object({
-  cafeName: z.string().min(2, "نام کافه را وارد کن"),
-  slug: z
-    .string()
-    .min(3, "حداقل ۳ کاراکتر")
-    .max(50, "حداکثر ۵۰ کاراکتر")
-    .regex(
-      /^[a-z0-9][a-z0-9-]*[a-z0-9]$/,
-      "فقط حروف کوچک، عدد و خط تیره"
-    ),
-  name: z.string().min(2, "نام خودت را وارد کن"),
+  name: z.string().min(2, "نامت را وارد کن"),
   email: z.string().email("ایمیل معتبر وارد کن"),
   password: z.string().min(8, "رمز حداقل ۸ کاراکتر"),
+  // Honeypot — کاربر واقعی نمی‌بینه، ربات پر می‌کنه
+  website: z.string().optional(),
 });
 
 type FormValues = z.infer<typeof schema>;
 
+// حداقل زمان لازم برای submit (میلی‌ثانیه)
+const MIN_FILL_TIME_MS = 2500;
+
 export default function RegisterPage() {
   const router = useRouter();
-  const registerAndLogin = useAuthStore((s) => s.registerAndLogin);
-  const setTenant = useAuthStore((s) => s.setTenant);
+  const isTWA = useIsTWA();
+
+  const registerUser = useAuthStore((s) => s.registerUser);
   const loading = useAuthStore((s) => s.loading);
   const [error, setError] = useState("");
+  const mountedAt = useRef<number>(0);
+
+  useEffect(() => {
+    mountedAt.current = Date.now();
+  }, []);
+
+  // در اپ موبایل → redirect به login
+  useEffect(() => {
+    if (isTWA === true && typeof window !== "undefined") {
+      window.location.replace("/login");
+    }
+  }, [isTWA]);
+
 
   const {
     register,
     handleSubmit,
-    setValue,
-    watch,
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { slug: "" },
+    defaultValues: { website: "" },
   });
-
-  const cafeName = watch("cafeName");
-
-  function autoSlug() {
-    if (!cafeName) return;
-    const slug = cafeName
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "")
-      .slice(0, 50);
-    setValue("slug", slug);
-  }
 
   async function onSubmit(values: FormValues) {
     setError("");
+
+    // Anti-bot 1: Honeypot
+    if (values.website && values.website.length > 0) {
+      // ربات — بی‌صدا شکست می‌خوره (به کاربر نشون نده که چرا)
+      setError("خطا در ثبت‌نام. دوباره تلاش کن.");
+      return;
+    }
+
+    // Anti-bot 2: زمان پر کردن فرم
+    const elapsed = Date.now() - mountedAt.current;
+    if (elapsed < MIN_FILL_TIME_MS) {
+      setError("لطفاً کمی صبر کن و دوباره تلاش کن.");
+      return;
+    }
+
     try {
-      const tenant: Tenant = await tenantApi.createTenant({
-        name: values.cafeName,
-        slug: values.slug,
-        type: "cafe",
-        owner_email: values.email,
-        branch_name: "شعبه اصلی",
-      });
-
-      setTenant(tenant);
-
-      await registerAndLogin(
-        tenant.id,
-        values.email,
-        values.password,
-        values.name
-      );
-
-      router.push("/onboarding");
+      await registerUser(values.email, values.password, values.name);
+      router.push("/dashboard");
     } catch (e) {
       if (e instanceof ApiRequestError) {
-        if (e.code === "slug_taken") {
-          setError("این آدرس قبلاً گرفته شده. یکی دیگر انتخاب کن.");
+        if (e.code === "email_taken") {
+          setError("این ایمیل قبلاً ثبت شده. وارد شو یا ایمیل دیگر بزن.");
+        } else if (e.code === "weak_password") {
+          setError("رمز عبور ضعیفه. حداقل ۸ کاراکتر بزن.");
         } else {
           setError(e.message);
         }
@@ -97,46 +93,35 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-8">
+    <div className="rounded-2xl border border-border bg-card p-6 sm:p-8">
       <div className="text-center mb-6">
-        <h1 className="text-2xl font-bold mb-1">ساخت حساب کافه</h1>
+        <h1 className="text-2xl font-bold mb-1">ساخت حساب</h1>
         <p className="text-sm text-muted-foreground">
-          برای شروع، اطلاعات کافه‌ات را وارد کن
+          برای شروع، اطلاعاتت را وارد کن
         </p>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-        <div className="space-y-1.5">
-          <Label htmlFor="cafeName">نام کافه</Label>
-          <Input
-            id="cafeName"
-            placeholder="کافه ستاره"
-            {...register("cafeName")}
-            onBlur={autoSlug}
+        {/* Honeypot field — مخفی از کاربر، ربات پر می‌کنه */}
+        <div
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            width: 0,
+            height: 0,
+            overflow: "hidden",
+            opacity: 0,
+            pointerEvents: "none",
+          }}
+        >
+          <label htmlFor="website">Website (این فیلد را خالی بگذار)</label>
+          <input
+            id="website"
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            {...register("website")}
           />
-          {errors.cafeName && (
-            <p className="text-xs text-destructive">
-              {errors.cafeName.message}
-            </p>
-          )}
-        </div>
-
-        <div className="space-y-1.5">
-          <Label htmlFor="slug">آدرس اختصاصی</Label>
-          <div className="flex items-center gap-2" dir="ltr">
-            <span className="text-xs text-muted-foreground whitespace-nowrap">
-              linko.ir/m/
-            </span>
-            <Input
-              id="slug"
-              placeholder="cafe-setare"
-              dir="ltr"
-              {...register("slug")}
-            />
-          </div>
-          {errors.slug && (
-            <p className="text-xs text-destructive">{errors.slug.message}</p>
-          )}
         </div>
 
         <div className="space-y-1.5">
@@ -153,6 +138,7 @@ export default function RegisterPage() {
             id="email"
             type="email"
             placeholder="you@cafe.com"
+            autoComplete="email"
             dir="ltr"
             {...register("email")}
           />
@@ -167,6 +153,7 @@ export default function RegisterPage() {
             id="password"
             type="password"
             placeholder="حداقل ۸ کاراکتر"
+            autoComplete="new-password"
             dir="ltr"
             {...register("password")}
           />

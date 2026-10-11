@@ -1,0 +1,9 @@
+
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "ir.qr_menus.app.twa",
+    "sha256_cert_fingerprints": ["C2:42:DA:EA:D7:C4:F2:B4:15:64:31:AF:67:99:7C:4F:A6:66:80:CB:F5:9E:38:07:FD:BB:48:81:61:93:91:61"]
+  }
+}]

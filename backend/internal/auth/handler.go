@@ -1,3 +1,4 @@
+
 package auth
 
 import (
@@ -31,19 +32,55 @@ func (h *Handler) ProtectedRoutes() chi.Router {
 	r := chi.NewRouter()
 	r.Get("/me", h.me)
 	r.Post("/logout-all", h.logoutAll)
+	r.Post("/change-password", h.changePassword)
 	return r
 }
 
-func (h *Handler) register(w http.ResponseWriter, r *http.Request) {
-	tenantIDStr := r.Header.Get("X-Tenant-ID")
-	if tenantIDStr == "" {
-		httputil.BadRequest(w, "tenant_required", "X-Tenant-ID header required")
+type ChangePasswordInput struct {
+	CurrentPassword string `json:"current_password"`
+	NewPassword     string `json:"new_password"`
+}
+
+func (h *Handler) changePassword(w http.ResponseWriter, r *http.Request) {
+	c, ok := ClaimsFromContext(r.Context())
+	if !ok {
+		httputil.Unauthorized(w, "no_claims", "missing claims")
 		return
 	}
-	tenantID, err := uuid.Parse(tenantIDStr)
-	if err != nil {
-		httputil.BadRequest(w, "invalid_tenant", "invalid tenant id")
+
+	var in ChangePasswordInput
+	if err := httputil.DecodeJSON(r, &in); err != nil {
+		httputil.BadRequest(w, "invalid_body", err.Error())
 		return
+	}
+
+	if len(in.NewPassword) < 8 {
+		httputil.BadRequest(w, "weak_password", "رمز جدید حداقل ۸ کاراکتر")
+		return
+	}
+
+	if err := h.svc.ChangePassword(r.Context(), c.UserID, c.TenantID, in.CurrentPassword, in.NewPassword); err != nil {
+		switch {
+		case err.Error() == "invalid_current_password":
+			httputil.BadRequest(w, "invalid_current_password", "رمز فعلی اشتباه است")
+		default:
+			httputil.Internal(w, "change_failed", err.Error())
+		}
+		return
+	}
+
+	httputil.JSON(w, http.StatusOK, map[string]any{"ok": true})
+}
+
+func (h *Handler) register(w http.ResponseWriter, r *http.Request) {
+	var tenantID *uuid.UUID
+	if s := r.Header.Get("X-Tenant-ID"); s != "" {
+		tid, err := uuid.Parse(s)
+		if err != nil {
+			httputil.BadRequest(w, "invalid_tenant", "invalid tenant id")
+			return
+		}
+		tenantID = &tid
 	}
 
 	var in RegisterInput
@@ -59,6 +96,8 @@ func (h *Handler) register(w http.ResponseWriter, r *http.Request) {
 			httputil.BadRequest(w, "weak_password", "password must be at least 8 chars")
 		case errors.Is(err, ErrDuplicateEmail):
 			httputil.Conflict(w, "email_taken", "email already registered")
+		case errors.Is(err, ErrEmailRequired):
+			httputil.BadRequest(w, "email_required", "email required")
 		default:
 			httputil.Internal(w, "register_failed", err.Error())
 		}

@@ -2,6 +2,7 @@
 package business
 
 import (
+	"context"
 	"errors"
 	"net/http"
 
@@ -179,4 +180,8 @@ func (h *Handler) getBrandingBySlug(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	httputil.JSON(w, http.StatusOK, b)
+}
+
+func (h *Handler) IsOwner(ctx context.Context, businessID, userID uuid.UUID) (bool, error) {
+	return h.svc.IsOwner(ctx, businessID, userID)
 }

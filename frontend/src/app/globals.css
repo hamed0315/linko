@@ -119,3 +119,214 @@ html, body {
 ::-webkit-scrollbar-thumb:hover {
   background: hsl(var(--muted-foreground));
 }
+
+/* Toast animation */
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-in {
+  animation: toast-in 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Sheet animations */
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.animate-sheet {
+  animation: sheet-in 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-backdrop {
+  animation: backdrop-in 0.2s ease-out;
+}
+
+/* Leaflet fixes */
+.leaflet-container {
+  background: var(--elevated) !important;
+  font-family: inherit !important;
+  z-index: 0;
+}
+.leaflet-pane,
+.leaflet-top,
+.leaflet-bottom {
+  z-index: 1 !important;
+}
+.leaflet-control-attribution {
+  background: rgba(0,0,0,0.5) !important;
+  color: #aaa !important;
+  font-size: 9px !important;
+}
+.leaflet-control-attribution a {
+  color: #10b981 !important;
+}
+
+/* Leaflet fixes */
+.leaflet-container { background: var(--elevated) !important; font-family: inherit !important; }
+.leaflet-control-attribution { background: rgba(0,0,0,0.5) !important; color: #aaa !important; font-size: 9px !important; }
+
+/* Hide scrollbar inside iframe */
+iframe {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+iframe::-webkit-scrollbar {
+  display: none;
+}
+
+/* Smooth scroll for TOC anchor links */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Blog article typography */
+.blog-content h2 {
+  font-size: 1.75rem;
+  font-weight: 900;
+  margin: 3rem 0 1.5rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 2px solid rgba(16, 185, 129, 0.2);
+  color: #F5F1EC;
+}
+
+.blog-content h3 {
+  font-size: 1.35rem;
+  font-weight: 800;
+  margin: 2rem 0 1rem;
+  color: #10B981;
+}
+
+.blog-content p {
+  font-size: 1.0625rem;
+  line-height: 2.1;
+  margin: 1.75rem 0;
+  color: #C5BDB4;
+}
+
+.blog-content ul, .blog-content ol {
+  margin: 1.75rem 0;
+  padding-right: 1.75rem;
+}
+
+.blog-content li {
+  margin: 0.75rem 0;
+  line-height: 2;
+  color: #C5BDB4;
+}
+
+.blog-content li::marker {
+  color: #10B981;
+  font-weight: bold;
+}
+
+.blog-content a {
+  color: #10B981;
+  font-weight: bold;
+  border-bottom: 2px solid rgba(16, 185, 129, 0.4);
+  text-decoration: none;
+}
+
+.blog-content a:hover {
+  border-bottom-color: #10B981;
+}
+
+.blog-content strong {
+  color: #F5F1EC;
+  font-weight: 800;
+}
+
+.blog-content blockquote {
+  border-right: 4px solid #10B981;
+  background: rgba(16, 185, 129, 0.05);
+  padding: 1rem 1.5rem;
+  border-radius: 0 12px 12px 0;
+  margin: 2rem 0;
+  font-style: normal;
+  color: #F5F1EC;
+}
+
+.blog-content img {
+  border-radius: 1rem;
+  margin: 2.5rem auto;
+  display: block;
+  max-width: 100%;
+}
+
+.blog-content figure {
+  margin: 2.5rem 0;
+}
+
+.blog-content table {
+  width: 100%;
+  margin: 2rem 0;
+  border-collapse: collapse;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.08);
+}
+
+.blog-content th {
+  background: rgba(16, 185, 129, 0.1);
+  padding: 1rem;
+  text-align: right;
+  font-weight: bold;
+  color: #F5F1EC;
+  font-size: 0.95rem;
+}
+
+.blog-content td {
+  padding: 1rem;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  color: #C5BDB4;
+  font-size: 0.9rem;
+}
+
+/* Force Latin digits in blog content */
+.blog-content {
+  font-feature-settings: "ss02" 1, "tnum" 1;
+}
+
+.blog-content .digits-ltr,
+.blog-content code,
+.blog-content pre {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-feature-settings: normal;
+  direction: ltr;
+  unicode-bidi: embed;
+  display: inline-block;
+}
+
+
+/* اعداد لاتین در تمام سایت */
+.blog-content,
+.blog-content * {
+  font-variant-numeric: lining-nums !important;
+}
+
+/* wrapper برای اعداد که LTR بشن */
+.num-en {
+  font-family: "Vazirmatn", system-ui;
+  font-variant-numeric: lining-nums;
+  font-feature-settings: "ss02" 1;
+}

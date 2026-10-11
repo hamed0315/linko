@@ -104,7 +104,20 @@ func (r *Repository) ListByOwner(ctx context.Context, ownerUserID uuid.UUID) ([]
 		const q = `
 			SELECT t.id, t.owner_user_id, t.business_type_id, 
 				bt.slug, bt.name, bt.icon,
-				t.name, t.slug, t.status, t.plan, t.owner_email,
+				t.name, COALESCE(t.name_en,''), t.slug, COALESCE(t.tagline,''),
+				t.status, t.plan, COALESCE(t.owner_email,''),
+				COALESCE(t.accent_color,'#E27442'),
+				COALESCE(t.font_family,'vazirmatn'),
+				COALESCE(t.logo_url,''),
+				COALESCE(t.name_style,'wide'),
+				COALESCE(t.phone_public,''),
+				COALESCE(t.address_public,''),
+				t.latitude, t.longitude,
+				COALESCE(t.instagram_url,''),
+				COALESCE(t.telegram_url,''),
+				COALESCE(t.whatsapp_url,''),
+				COALESCE(t.bale_url,''),
+				COALESCE(t.x_url,''),
 				t.created_at, t.updated_at
 			FROM tenants t
 			JOIN business_types bt ON bt.id = t.business_type_id
@@ -121,7 +134,11 @@ func (r *Repository) ListByOwner(ctx context.Context, ownerUserID uuid.UUID) ([]
 			if err := rows.Scan(
 				&b.ID, &b.OwnerUserID, &b.BusinessTypeID,
 				&b.TypeSlug, &b.TypeName, &b.TypeIcon,
-				&b.Name, &b.Slug, &b.Status, &b.Plan, &b.OwnerEmail,
+				&b.Name, &b.NameEn, &b.Slug, &b.Tagline,
+				&b.Status, &b.Plan, &b.OwnerEmail,
+				&b.AccentColor, &b.FontFamily, &b.LogoUrl, &b.NameStyle,
+				&b.PhonePublic, &b.AddressPublic, &b.Latitude, &b.Longitude,
+				&b.InstagramUrl, &b.TelegramUrl, &b.WhatsappUrl, &b.BaleUrl, &b.XUrl,
 				&b.CreatedAt, &b.UpdatedAt,
 			); err != nil {
 				return err
@@ -139,7 +156,20 @@ func (r *Repository) GetByID(ctx context.Context, id uuid.UUID) (*Business, erro
 		const q = `
 			SELECT t.id, t.owner_user_id, t.business_type_id,
 				bt.slug, bt.name, bt.icon,
-				t.name, t.slug, t.status, t.plan, t.owner_email,
+				t.name, COALESCE(t.name_en,''), t.slug, COALESCE(t.tagline,''),
+				t.status, t.plan, COALESCE(t.owner_email,''),
+				COALESCE(t.accent_color,'#E27442'),
+				COALESCE(t.font_family,'vazirmatn'),
+				COALESCE(t.logo_url,''),
+				COALESCE(t.name_style,'wide'),
+				COALESCE(t.phone_public,''),
+				COALESCE(t.address_public,''),
+				t.latitude, t.longitude,
+				COALESCE(t.instagram_url,''),
+				COALESCE(t.telegram_url,''),
+				COALESCE(t.whatsapp_url,''),
+				COALESCE(t.bale_url,''),
+				COALESCE(t.x_url,''),
 				t.created_at, t.updated_at
 			FROM tenants t
 			JOIN business_types bt ON bt.id = t.business_type_id
@@ -148,7 +178,11 @@ func (r *Repository) GetByID(ctx context.Context, id uuid.UUID) (*Business, erro
 		return tx.QueryRow(ctx, q, id).Scan(
 			&b.ID, &b.OwnerUserID, &b.BusinessTypeID,
 			&b.TypeSlug, &b.TypeName, &b.TypeIcon,
-			&b.Name, &b.Slug, &b.Status, &b.Plan, &b.OwnerEmail,
+			&b.Name, &b.NameEn, &b.Slug, &b.Tagline,
+			&b.Status, &b.Plan, &b.OwnerEmail,
+			&b.AccentColor, &b.FontFamily, &b.LogoUrl, &b.NameStyle,
+			&b.PhonePublic, &b.AddressPublic, &b.Latitude, &b.Longitude,
+			&b.InstagramUrl, &b.TelegramUrl, &b.WhatsappUrl, &b.BaleUrl, &b.XUrl,
 			&b.CreatedAt, &b.UpdatedAt,
 		)
 	})
@@ -237,10 +271,13 @@ func (r *Repository) GetBrandingBySlug(ctx context.Context, slug string) (*Brand
 				COALESCE(bt.slug, 'cafe'),
 				t.logo_url, t.cover_url, t.tagline,
 				COALESCE(t.accent_color, '#E27442'),
+				COALESCE(t.font_family, 'vazirmatn'),
 				COALESCE(t.name_style, 'wide'),
 				COALESCE(t.loading_type, 'typographic'),
 				t.address_public, t.phone_public,
+				t.latitude, t.longitude,
 				t.instagram_url, t.telegram_url, t.whatsapp_url,
+				t.bale_url, t.x_url,
 				COALESCE(t.show_footer_brand, true)
 			FROM tenants t
 			LEFT JOIN business_types bt ON bt.id = t.business_type_id
@@ -249,9 +286,10 @@ func (r *Repository) GetBrandingBySlug(ctx context.Context, slug string) (*Brand
 		return tx.QueryRow(ctx, q, slug).Scan(
 			&b.ID, &b.Name, &b.NameEn, &b.Slug, &b.BusinessType,
 			&b.LogoURL, &b.CoverURL, &b.Tagline,
-			&b.AccentColor, &b.NameStyle, &b.LoadingType,
-			&b.AddressPublic, &b.PhonePublic,
+			&b.AccentColor, &b.FontFamily, &b.NameStyle, &b.LoadingType,
+			&b.AddressPublic, &b.PhonePublic, &b.Latitude, &b.Longitude,
 			&b.InstagramURL, &b.TelegramURL, &b.WhatsappURL,
+			&b.BaleURL, &b.XURL,
 			&b.ShowFooterBrand,
 		)
 	})
@@ -328,4 +366,21 @@ func (r *Repository) GetFullMenu(ctx context.Context, tenantID string) ([]MenuCa
 		return nil, nil, err
 	}
 	return cats, items, nil
+}
+
+
+func (r *Repository) IsOwner(ctx context.Context, businessID, userID uuid.UUID) (bool, error) {
+	var exists bool
+	err := r.tx(ctx, uuid.Nil, uuid.Nil, true, func(tx pgx.Tx) error {
+		const q = `
+			SELECT EXISTS(
+				SELECT 1 FROM tenants
+				WHERE id = $1
+				  AND owner_user_id = $2
+				  AND deleted_at IS NULL
+			)
+		`
+		return tx.QueryRow(ctx, q, businessID, userID).Scan(&exists)
+	})
+	return exists, err
 }

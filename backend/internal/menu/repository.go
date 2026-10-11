@@ -44,13 +44,18 @@ func (r *Repository) CreateCategory(ctx context.Context, tenantID, userID uuid.U
 	var c Category
 	err := r.tx(ctx, tenantID, userID, false, func(tx pgx.Tx) error {
 		const q = `
-			INSERT INTO categories (tenant_id, parent_id, name, description, sort_order)
-			VALUES ($1, $2, $3, $4, $5)
-			RETURNING id, tenant_id, parent_id, name, COALESCE(description,''), sort_order, active, created_at, updated_at
+			INSERT INTO categories (tenant_id, parent_id, name, description, sort_order, icon_emoji, icon_3d_url, icon_type)
+			VALUES ($1, $2, $3, $4, $5, NULLIF($6, ''), NULLIF($7, ''), COALESCE(NULLIF($8, ''), 'emoji'))
+			RETURNING id, tenant_id, parent_id, name, COALESCE(description,''), sort_order, active,
+			          icon_emoji, icon_3d_url, COALESCE(icon_type, 'emoji'),
+			          created_at, updated_at
 		`
-		return tx.QueryRow(ctx, q, tenantID, in.ParentID, in.Name, in.Description, in.SortOrder).Scan(
+		return tx.QueryRow(ctx, q, tenantID, in.ParentID, in.Name, in.Description, in.SortOrder,
+			in.IconEmoji, in.Icon3dUrl, in.IconType).Scan(
 			&c.ID, &c.TenantID, &c.ParentID, &c.Name, &c.Description,
-			&c.SortOrder, &c.Active, &c.CreatedAt, &c.UpdatedAt,
+			&c.SortOrder, &c.Active,
+			&c.IconEmoji, &c.Icon3DURL, &c.IconType,
+			&c.CreatedAt, &c.UpdatedAt,
 		)
 	})
 	if err != nil {
@@ -125,13 +130,21 @@ func (r *Repository) UpdateCategory(ctx context.Context, tenantID, userID, id uu
 				description = COALESCE($3, description),
 				sort_order = COALESCE($4, sort_order),
 				active = COALESCE($5, active),
+				icon_emoji = COALESCE($6, icon_emoji),
+				icon_3d_url = COALESCE($7, icon_3d_url),
+				icon_type = COALESCE($8, icon_type),
 				updated_at = now()
 			WHERE id = $1
-			RETURNING id, tenant_id, parent_id, name, COALESCE(description,''), sort_order, active, created_at, updated_at
+			RETURNING id, tenant_id, parent_id, name, COALESCE(description,''), sort_order, active,
+			          icon_emoji, icon_3d_url, COALESCE(icon_type, 'emoji'),
+			          created_at, updated_at
 		`
-		return tx.QueryRow(ctx, q, id, in.Name, in.Description, in.SortOrder, in.Active).Scan(
+		return tx.QueryRow(ctx, q, id, in.Name, in.Description, in.SortOrder, in.Active,
+			in.IconEmoji, in.Icon3dUrl, in.IconType).Scan(
 			&c.ID, &c.TenantID, &c.ParentID, &c.Name, &c.Description,
-			&c.SortOrder, &c.Active, &c.CreatedAt, &c.UpdatedAt,
+			&c.SortOrder, &c.Active,
+			&c.IconEmoji, &c.Icon3DURL, &c.IconType,
+			&c.CreatedAt, &c.UpdatedAt,
 		)
 	})
 	if err != nil {

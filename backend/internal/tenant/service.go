@@ -45,7 +45,7 @@ func (s *Service) Create(ctx context.Context, in CreateTenantInput) (*Tenant, er
 		Slug:       in.Slug,
 		Type:       in.Type,
 		Plan:       "basic",
-		Status:     "active",
+		Status:     "pending_payment",
 		OwnerEmail: in.OwnerEmail,
 	}
 
