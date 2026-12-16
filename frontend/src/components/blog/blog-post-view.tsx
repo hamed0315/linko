@@ -18,6 +18,7 @@ import {
   Check,
   Send,
   List,
+  Tag,
 } from "lucide-react";
 import type { BlogPost } from "@/lib/api/blog";
 
@@ -188,6 +189,24 @@ export function BlogPostView({ post, related, processedContent, headings }: Prop
                   dangerouslySetInnerHTML={{ __html: processedContent }}
                 />
               </motion.div>
+
+              {post.tags && post.tags.length > 0 && (
+                <div className="mt-6 flex flex-wrap items-center gap-2">
+                  <span className="text-xs text-[#7A7268] flex items-center gap-1.5">
+                    <Tag className="w-3.5 h-3.5" />
+                    برچسب‌ها:
+                  </span>
+                  {post.tags.map((tag) => (
+                    <Link
+                      key={tag}
+                      href={`/blog?tag=${encodeURIComponent(tag)}`}
+                      className="inline-flex items-center px-3 py-1 rounded-full bg-[#151210] border border-white/[0.08] text-xs text-[#A39A8E] hover:text-[#10B981] hover:border-[#10B981]/30 transition"
+                    >
+                      {tag}
+                    </Link>
+                  ))}
+                </div>
+              )}
 
               <div className="mt-6 p-5 rounded-2xl border border-white/[0.08] bg-[#151210] flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-2 text-sm text-[#A39A8E]">
