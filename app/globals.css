@@ -466,3 +466,55 @@ body{-webkit-overflow-scrolling:touch}
   .calc-bar-row{grid-template-columns:1fr;gap:6px}
   .calc-bar-row b{font-size:11px}
 }
+
+
+/* ================= Phase 2B: Pizza Paz Cinematic Rail ================= */
+.pizzapaz-rail-wrap{position:relative}
+.pizzapaz-rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;-ms-overflow-style:none;position:relative;padding:4px 0}
+.pizzapaz-rail::-webkit-scrollbar{display:none}
+.pizzapaz-rail-card{flex:0 0 100%;scroll-snap-align:center;height:480px;border-radius:28px;overflow:hidden;position:relative;background:#1c2a22;box-shadow:var(--shadow)}
+.pizzapaz-rail .work-visual{height:100%;border-radius:0;box-shadow:none}
+.pizzapaz-rail::before,.pizzapaz-rail::after{content:"";position:absolute;top:0;bottom:0;width:32px;z-index:3;pointer-events:none;opacity:.85}
+.pizzapaz-rail::before{right:0;background:linear-gradient(to left,rgba(7,10,8,.8),transparent)}
+.pizzapaz-rail::after{left:0;background:linear-gradient(to right,rgba(7,10,8,.8),transparent)}
+.pizzapaz-rail-controls{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px}
+.pizzapaz-rail-controls button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:.2s}
+.pizzapaz-rail-controls button:hover{border-color:rgba(40,207,149,.45);color:var(--green)}
+.pizzapaz-rail-hint{font-size:10px;color:var(--muted)}
+
+/* Menu preview card */
+.pizzapaz-menu-card{display:grid;place-items:center;padding:18px;background:radial-gradient(circle at 50% 0%,rgba(40,207,149,.18),transparent 55%),#101712}
+.pizzapaz-phone{width:min(240px,80%);height:100%;max-height:420px;border-radius:30px;background:#0b100d;border:1px solid rgba(255,255,255,.12);padding:8px;box-shadow:0 24px 60px rgba(0,0,0,.5);display:flex;flex-direction:column}
+.pizzapaz-phone-notch{height:16px;width:70px;background:#060907;border-radius:0 0 12px 12px;margin:0 auto}
+.pizzapaz-phone-screen{flex:1;border-radius:22px;background:#f7f5ef;color:#17231d;padding:12px 10px;overflow:hidden;display:flex;flex-direction:column;gap:8px}
+.pizzapaz-phone-top{display:flex;align-items:center;gap:6px}
+.pizzapaz-phone-logo{width:28px;height:28px;border-radius:9px;background:#e4eee2;display:grid;place-items:center;font-size:14px}
+.pizzapaz-phone-top b{font-size:10px;display:block}
+.pizzapaz-phone-top small{font-size:7px;color:#8b938a;display:block}
+.pizzapaz-phone-open{margin-right:auto;font-size:7px;color:#277650;background:#e2f0e2;border-radius:99px;padding:3px 6px}
+.pizzapaz-phone-cats{display:flex;gap:4px;margin-top:2px}
+.pizzapaz-phone-cats span{padding:4px 8px;border-radius:99px;background:#e9e9e3;font-size:7px;color:#667168}
+.pizzapaz-phone-cats .active{background:#147653;color:white}
+.pizzapaz-phone-list{display:grid;gap:6px;margin-top:2px}
+.pizzapaz-phone-item{display:flex;align-items:center;gap:6px;border:1px solid #e8e8e0;border-radius:10px;padding:6px;background:#fffefa}
+.pizzapaz-phone-item-icon{width:24px;height:24px;border-radius:8px;background:#eef4ec;display:grid;place-items:center;font-size:12px}
+.pizzapaz-phone-item b{font-size:8px;display:block}
+.pizzapaz-phone-item small{font-size:6px;color:#9aa198;display:block}
+.pizzapaz-phone-item strong{margin-right:auto;font-size:8px;color:#147653}
+
+/* Stats card */
+.pizzapaz-stats-card{display:grid;place-items:center;padding:26px;background:radial-gradient(circle at 50% 100%,rgba(40,207,149,.14),transparent 60%),#101712}
+.pizzapaz-stats{width:100%;max-width:360px;display:grid;gap:16px}
+.pizzapaz-stats-head{display:grid;gap:8px}
+.pizzapaz-stats-head b{font-size:20px;line-height:1.4}
+.pizzapaz-stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pizzapaz-stat{padding:14px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.pizzapaz-stat b{display:block;font-size:13px;color:var(--ink)}
+.pizzapaz-stat small{display:block;font-size:9px;color:var(--muted);margin-top:3px}
+
+@media(max-width:820px){
+  .pizzapaz-rail-card{height:380px}
+  .pizzapaz-rail-controls button{display:none}
+  .pizzapaz-stats-head b{font-size:17px}
+  .pizzapaz-stat-grid{grid-template-columns:1fr}
+}
