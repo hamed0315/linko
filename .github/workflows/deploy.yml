@@ -1,9 +1,8 @@
-
 name: Deploy QRMenu to GitHub Pages
 
 on:
   push:
-    branches: [ main ]
+    branches: [ qrmenu-landing ]
   workflow_dispatch:
 
 permissions:
@@ -20,10 +19,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: 'npm'
 
       - name: Install dependencies
-        run: npm ci
+        run: npm install --legacy-peer-deps
 
       - name: Build
         run: npm run build
@@ -34,5 +32,4 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./out
           publish_branch: gh-pages
-          force_orphan: true
           cname: qr-menus.ir
