@@ -1,89 +1,75 @@
-
 import Image from "next/image";
-import { ArrowLeft, Check, MoveUpLeft, Sparkles } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, ArrowUpLeft, Check, Coffee, Flame, QrCode, Sparkles, UtensilsCrossed } from "lucide-react";
 import { whatsappLink } from "@/lib/site";
-
-const marqueeItems = [
-  "منوی دیجیتال کافه و رستوران",
-  "منو QR اختصاصی هر میز",
-  "پرداخت یک‌باره، بدون اشتراک ماهانه",
-  "دامنه اختصاصی به نام برند شما",
-  "پنل اختصاصی تغییر آنی قیمت",
-  "بدون نیاز به اپلیکیشن برای مشتری",
-  "سرعت بالا روی موبایل",
-];
 
 export function Hero() {
   return (
     <section className="hero-section" id="top">
-      <div className="hero-bg-shape" />
-      <div className="container hero-grid">
-        <div className="hero-copy">
-          <div className="eyebrow">
-            <span className="eyebrow-icon"><Sparkles size={14} /></span>
-            طراحی اختصاصی منوی دیجیتال و منو QR · پرداخت یک‌باره
-          </div>
-          <h1>
-            منوی دیجیتال کافه و رستوران
-            <br />
-            <em>یک‌بار طراحی بدون اشتراک ماهانه</em>
-          </h1>
-          <p className="hero-lead">
-            منوی QR اختصاصی با دامنه به نام برند شما و پنل تغییر آنی قیمت.
-            برخلاف پلتفرم‌های اشتراکی، هیچ هزینه ماهانه یا سالانه‌ای بابت هاست و سرور
-            نمی‌پردازید منو برای همیشه مال خودتان است.
-          </p>
-          <div className="hero-actions">
-            <a
-              className="button button-primary"
-              href={whatsappLink("سلام، برای طراحی منوی دیجیتال و منو QR اختصاصی کافه/رستورانم مشاوره و قیمت می‌خواهم.")}
-              target="_blank"
-              rel="noreferrer"
-            >
-              سفارش و مشاوره در واتساپ <ArrowLeft size={18} />
-            </a>
-            <a className="button button-secondary" href="#templates">
-              دیدن نمونه منوی دیجیتال <MoveUpLeft size={17} />
-            </a>
-          </div>
-          <div className="hero-checks">
-            <span><Check size={15} /> بدون هزینه اشتراک ماهانه و سالانه</span>
-            <span><Check size={15} /> دامنه اختصاصی به نام برند شما</span>
-            <span><Check size={15} /> پنل اختصاصی تغییر آنی قیمت</span>
-          </div>
-        </div>
+      <div className="container">
+        <div className="hero-grid">
+          <div className="hero-copy">
+            <span className="eyebrow">
+              <span className="eyebrow-icon"><Sparkles size={13} /></span>
+              طراحی اختصاصی منوی دیجیتال و منو QR · پرداخت یک‌باره
+            </span>
 
-        <div className="hero-visual">
-          <div className="hero-gradient-orb" />
-          <div className="hero-photo">
-            <Image
-              src="/images/qr-hero.webp"
-              alt="اسکن منو QR روی میز کافه برای مشاهده منوی دیجیتال"
-              fill
-              priority
-              sizes="(max-width: 900px) 100vw, 52vw"
-            />
-          </div>
-        </div>
-      </div>
+            <h1>
+              منوی دیجیتال
+              <br />
+              کافه و رستوران
+              <br />
+              <em>یک‌بار طراحی، بدون اشتراک</em>
+            </h1>
 
-      <div className="container hero-bottom-note">
-        <span>برای کسب‌وکارهایی که به تجربه مشتری اهمیت می‌دهند</span>
-        <span className="note-line" />
-        <span>QRMenu Studio</span>
-      </div>
+            <p className="hero-lead">
+              منوی QR اختصاصی با دامنه به نام برند خودت، پنل تغییر آنی قیمت و ۰ تومان هزینه اشتراک ماهانه یا سالانه؛
+              مشتری فقط با یک اسکن وارد منو می‌شود.
+            </p>
 
-      <div className="marquee" aria-hidden="true">
-        <div className="marquee-track">
-          {[0, 1].map((g) => (
-            <div className="marquee-group" key={g}>
-              {marqueeItems.map((t, i) => (
-                <span key={`${g}-${i}`}>
-                  <Check size={13} /> {t}
-                </span>
-              ))}
+            <div className="hero-actions">
+              <a
+                className="button button-primary"
+                href={whatsappLink("سلام، برای طراحی منوی دیجیتال QRMenu برآورد قیمت می‌خواهم.")}
+                target="_blank"
+                rel="noreferrer"
+              >
+                دریافت برآورد قیمت یک‌باره <ArrowUpLeft size={16} />
+              </a>
+              <Link className="button button-secondary" href="/pricing/">
+                تعرفه و مقایسه هزینه‌ها <ArrowLeft size={16} />
+              </Link>
             </div>
-          ))}
+
+            <div className="hero-quick-industries" aria-label="راهکارهای صنفی">
+              <Link className="hero-pill" href="/qr-menu-cafe/"><Coffee size={14} /> منوی QR کافه</Link>
+              <Link className="hero-pill" href="/qr-menu-restaurant/"><UtensilsCrossed size={14} /> منوی QR رستوران</Link>
+              <Link className="hero-pill" href="/qr-menu-fastfood/"><Flame size={14} /> منوی QR فست‌فود</Link>
+            </div>
+
+            <div className="hero-checks">
+              <span><Check size={14} /> ۰ تومان اشتراک ماهانه</span>
+              <span><Check size={14} /> دامنه اختصاصی برند شما</span>
+              <span><Check size={14} /> پنل تغییر آنی قیمت</span>
+            </div>
+          </div>
+
+          <div className="hero-visual">
+            <div className="hero-gradient-orb" aria-hidden="true" />
+            <div className="hero-photo">
+              <Image
+                src="/images/qr-hero.webp"
+                alt="منوی دیجیتال و اسکن QR روی میز کافه و رستوران"
+                fill
+                priority
+                sizes="(max-width: 820px) 100vw, 520px"
+              />
+              <div className="hero-badges">
+                <span className="hero-badge"><QrCode size={13} /> QR اختصاصی هر میز</span>
+                <span className="hero-badge"><Sparkles size={13} /> بدون نیاز به اپلیکیشن</span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>

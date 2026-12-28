@@ -1,12 +1,11 @@
 import Link from "next/link";
-
 import { ArrowLeft, BadgeCheck, Check, MessageCircle, ShieldCheck, Sparkles } from "lucide-react";
 import { whatsappLink } from "@/lib/site";
 
 const packages = [
   {
     name: "پکیج پایه منوی دیجیتال",
-    desc: "مناسب شروع سریع کافه و فست‌فود یک‌بار طراحی، بدون هزینه اشتراک ماهانه.",
+    desc: "مناسب شروع سریع کافه و فست‌فود؛ یک‌بار طراحی، بدون هزینه اشتراک ماهانه.",
     features: [
       "طراحی اختصاصی منوی دیجیتال و منو QR",
       "دسته‌بندی کامل آیتم‌ها + عکس و توضیح",
@@ -31,7 +30,7 @@ const packages = [
   },
   {
     name: "پکیج برند + چند شعبه",
-    desc: "مناسب مجموعه‌های چندشعبه‌ای دامنه‌ها و منوهای اختصاصی برای هر شعبه.",
+    desc: "مناسب مجموعه‌های چندشعبه‌ای؛ دامنه‌ها و منوهای اختصاصی برای هر شعبه.",
     features: [
       "همه موارد پکیج حرفه‌ای",
       "چند منوی اختصاصی برای شعب مختلف",
@@ -43,7 +42,49 @@ const packages = [
   },
 ];
 
-export function Pricing({ showDetailsLink = true }: { showDetailsLink?: boolean }) {
+export function Pricing({ showDetailsLink = true, compact = false }: { showDetailsLink?: boolean; compact?: boolean }) {
+  if (compact) {
+    return (
+      <section className="section pricing-section" id="pricing">
+        <div className="container">
+          <div className="compact-price-box" data-reveal>
+            <div>
+              <span className="section-kicker"><Sparkles size={15} /> تعرفه شفاف و پرداخت یک‌باره</span>
+              <h2 style={{ margin: "10px 0 8px", fontSize: "clamp(28px,3.4vw,42px)" }}>
+                یک‌بار هزینه طراحی، <em>بدون هزینه اشتراک ماهانه</em>
+              </h2>
+              <p style={{ margin: "0 auto", maxWidth: 640, color: "var(--muted)", fontSize: 13 }}>
+                برخلاف پلتفرم‌های اشتراکی که سالانه چند میلیون تومان می‌گیرند، منوی QRMenu را یک‌بار سفارش می‌دهید
+                و مالک دائمی آن روی دامنه برند خودتان هستید.
+              </p>
+            </div>
+
+            <div className="compact-price-chips">
+              <span className="compact-chip">پکیج پایه کافه و فست‌فود</span>
+              <span className="compact-chip">پکیج حرفه‌ای + دامنه اختصاصی</span>
+              <span className="compact-chip">پکیج برند چندشعبه</span>
+              <span className="compact-chip">۰ تومان اشتراک ماهانه/سالانه</span>
+            </div>
+
+            <div className="compact-actions">
+              <Link className="button button-primary" href="/pricing/">
+                مشاهده تعرفه کامل و مقایسه هزینه‌ها <ArrowLeft size={16} />
+              </Link>
+              <a
+                className="button button-outline"
+                href={whatsappLink("سلام، برای انتخاب پکیج منوی دیجیتال QRMenu راهنمایی می‌خواهم.")}
+                target="_blank"
+                rel="noreferrer"
+              >
+                دریافت برآورد قیمت <MessageCircle size={16} />
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="section pricing-section" id="pricing">
       <div className="container">
@@ -91,7 +132,7 @@ export function Pricing({ showDetailsLink = true }: { showDetailsLink?: boolean 
         <div className="pricing-note" data-reveal>
           <ShieldCheck size={18} />
           <span>
-            هزینه سالانه پلتفرم‌های اشتراکی معمولاً ۲ تا ۷ میلیون تومان است در QRMenu
+            هزینه سالانه پلتفرم‌های اشتراکی معمولاً ۲ تا ۷ میلیون تومان است؛ در QRMenu
             فقط یک‌بار هزینه طراحی می‌پردازید و خبری از هزینه ماهانه هاست و سرور نیست.
           </span>
           <a
@@ -102,6 +143,7 @@ export function Pricing({ showDetailsLink = true }: { showDetailsLink?: boolean 
             گفت‌وگو با ما <MessageCircle size={15} />
           </a>
         </div>
+
         {showDetailsLink && (
           <div style={{ textAlign: "center", marginTop: 24 }}>
             <Link className="button button-outline" href="/pricing/">

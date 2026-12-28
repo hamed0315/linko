@@ -4,7 +4,7 @@ import { whatsappLink } from "@/lib/site";
 
 const links = [
   ["مزیت‌ها", "/#benefits"],
-  ["قالب‌ها", "/#templates"],
+  ["صنف‌ها", "/#industries"],
   ["نمونه‌کار", "/#work"],
   ["تعرفه", "/pricing/"],
   ["سوالات", "/#faq"],

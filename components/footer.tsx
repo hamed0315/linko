@@ -24,7 +24,7 @@ export function Footer() {
         <div className="footer-links">
           <b>دسترسی سریع</b>
           <Link href="/#benefits">مزیت‌ها</Link>
-          <Link href="/#templates">منوی دیجیتال قالب‌ها</Link>
+          <Link href="/#industries">راهکارهای صنفی</Link>
           <Link href="/qr-menu-cafe/">منوی QR کافه</Link>
           <Link href="/qr-menu-restaurant/">منوی QR رستوران</Link>
           <Link href="/qr-menu-fastfood/">منوی QR فست‌فود</Link>
