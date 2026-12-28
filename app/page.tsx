@@ -3,6 +3,7 @@ import { siteConfig } from "@/lib/site";
 import { Navbar } from "@/components/navbar";
 import { Hero } from "@/components/hero";
 import { TrustStrip } from "@/components/trust-strip";
+import { OwnershipScene } from "@/components/ownership-scene";
 import { IndustryGateway, GoldenDifferentiators, CompactCompareAndProcess, HomeFaq } from "@/components/home-hub";
 import { PizzaPaz } from "@/components/pizza-paz";
 import { Pricing } from "@/components/pricing";
@@ -22,6 +23,7 @@ export default function Home() {
       <Navbar />
       <Hero />
       <TrustStrip />
+      <OwnershipScene />
       <IndustryGateway />
       <div id="work">
         <PizzaPaz />

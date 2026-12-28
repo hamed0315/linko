@@ -64,6 +64,7 @@ export function Hero() {
                 priority
                 sizes="(max-width: 820px) 100vw, 520px"
               />
+              <span className="hero-scan-line" aria-hidden="true" />
               <div className="hero-badges">
                 <span className="hero-badge"><QrCode size={13} /> QR اختصاصی هر میز</span>
                 <span className="hero-badge"><Sparkles size={13} /> بدون نیاز به اپلیکیشن</span>

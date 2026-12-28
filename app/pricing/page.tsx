@@ -4,6 +4,7 @@ import { ArrowLeft, Check, MessageCircle, Sparkles, X } from "lucide-react";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { Pricing } from "@/components/pricing";
+import { PricingCalculator } from "@/components/pricing-calculator";
 import { siteConfig, whatsappLink } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -121,6 +122,8 @@ export default function PricingPage() {
         </section>
 
         <Pricing showDetailsLink={false} />
+
+        <PricingCalculator />
 
         <section className="section compare-section" id="compare-cost">
           <div className="container">
