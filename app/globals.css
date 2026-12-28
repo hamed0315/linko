@@ -344,3 +344,10 @@ body{-webkit-overflow-scrolling:touch}
   .pizzapaz-actions{grid-template-columns:1fr;gap:10px}
   .pizzapaz-actions .button{width:100%;font-size:12px;padding:12px 14px}
 }
+
+.faq-details{border:1px solid var(--line);border-radius:16px;background:rgba(255,254,250,.03);padding:16px 20px}
+.faq-details summary{cursor:pointer;font-weight:800;font-size:13px;color:var(--ink);list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.faq-details summary::-webkit-details-marker{display:none}
+.faq-details summary::after{content:"+";color:var(--green);font-size:20px;font-weight:400;line-height:1}
+.faq-details[open] summary::after{content:"−"}
+.faq-details p{margin:12px 0 0;color:#9aa79d;font-size:12px;line-height:2.1}

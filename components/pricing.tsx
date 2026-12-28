@@ -1,3 +1,4 @@
+import Link from "next/link";
 
 import { ArrowLeft, BadgeCheck, Check, MessageCircle, ShieldCheck, Sparkles } from "lucide-react";
 import { whatsappLink } from "@/lib/site";
@@ -42,7 +43,7 @@ const packages = [
   },
 ];
 
-export function Pricing() {
+export function Pricing({ showDetailsLink = true }: { showDetailsLink?: boolean }) {
   return (
     <section className="section pricing-section" id="pricing">
       <div className="container">
@@ -101,6 +102,13 @@ export function Pricing() {
             گفت‌وگو با ما <MessageCircle size={15} />
           </a>
         </div>
+        {showDetailsLink && (
+          <div style={{ textAlign: "center", marginTop: 24 }}>
+            <Link className="button button-outline" href="/pricing/">
+              مشاهده صفحه کامل تعرفه و مقایسه هزینه‌ها <ArrowLeft size={16} />
+            </Link>
+          </div>
+        )}
       </div>
     </section>
   );

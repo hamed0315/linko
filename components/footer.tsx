@@ -8,7 +8,7 @@ export function Footer() {
     <footer className="site-footer">
       <div className="container footer-main">
         <div className="footer-brand">
-          <Link href="#top" className="brand">
+          <Link href="/" className="brand">
             <span className="brand-mark"><QrCode size={22} /></span>
             <span className="brand-copy">
               <strong>QRMENU</strong>
@@ -23,11 +23,11 @@ export function Footer() {
 
         <div className="footer-links">
           <b>دسترسی سریع</b>
-          <Link href="#benefits">مزیت‌ها</Link>
-          <Link href="#templates">منوی دیجیتال قالب‌ها</Link>
-          <Link href="#work">نمونه‌کار پیتزا پاز</Link>
-          <Link href="#pricing">تعرفه پرداخت یک‌باره</Link>
-          <Link href="#faq">سوالات متداول</Link>
+          <Link href="/#benefits">مزیت‌ها</Link>
+          <Link href="/#templates">منوی دیجیتال قالب‌ها</Link>
+          <Link href="/#work">نمونه‌کار پیتزا پاز</Link>
+          <Link href="/pricing/">تعرفه و قیمت کامل</Link>
+          <Link href="/#faq">سوالات متداول</Link>
         </div>
 
         <div className="footer-links">

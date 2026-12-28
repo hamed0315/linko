@@ -3,18 +3,18 @@ import { ArrowUpLeft, Menu, QrCode } from "lucide-react";
 import { whatsappLink } from "@/lib/site";
 
 const links = [
-  ["مزیت‌ها", "#benefits"],
-  ["قالب‌ها", "#templates"],
-  ["نمونه‌کار", "#work"],
-  ["تعرفه", "#pricing"],
-  ["سوالات", "#faq"],
+  ["مزیت‌ها", "/#benefits"],
+  ["قالب‌ها", "/#templates"],
+  ["نمونه‌کار", "/#work"],
+  ["تعرفه", "/pricing/"],
+  ["سوالات", "/#faq"],
 ];
 
 export function Navbar() {
   return (
     <header className="site-header">
       <div className="container nav-inner">
-        <Link href="#top" className="brand" aria-label="QRMenu صفحه اصلی">
+        <Link href="/" className="brand" aria-label="QRMenu صفحه اصلی">
           <span className="brand-mark"><QrCode size={22} strokeWidth={2.2} /></span>
           <span className="brand-copy"><strong>QRMENU</strong><small>منوی دیجیتال، به سبک شما</small></span>
         </Link>
