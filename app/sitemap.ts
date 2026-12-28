@@ -3,5 +3,8 @@ import type { MetadataRoute } from "next";
 import { siteConfig } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [{ url: siteConfig.url, lastModified: new Date(), changeFrequency: "monthly", priority: 1 }];
+  const base = siteConfig.url.replace(/\/$/, "");
+  return [
+    { url: `${base}/`, lastModified: new Date(), changeFrequency: "weekly", priority: 1 },
+  ];
 }

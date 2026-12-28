@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { siteConfig } from "@/lib/site";
 import { Navbar } from "@/components/navbar";
 import { Hero } from "@/components/hero";
 import { TrustStrip } from "@/components/trust-strip";
@@ -10,6 +12,14 @@ import { Pricing } from "@/components/pricing";
 import { FAQ } from "@/components/faq";
 import { FinalCta } from "@/components/final-cta";
 import { Footer } from "@/components/footer";
+
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  openGraph: {
+    url: siteConfig.url,
+  },
+};
 
 export default function Home() {
   return (

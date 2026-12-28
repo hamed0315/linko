@@ -14,11 +14,9 @@ export const metadata: Metadata = {
   description: siteConfig.description,
   applicationName: "QRMenu",
   icons: { icon: "/favicon.svg" },
-  alternates: { canonical: "/" },
   openGraph: {
     title: "منوی دیجیتال کافه و رستوران | QRMenu",
     description: siteConfig.description,
-    url: siteConfig.url,
     siteName: "QRMenu",
     locale: "fa_IR",
     type: "website",
