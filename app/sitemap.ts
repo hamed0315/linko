@@ -8,5 +8,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: `${base}/`, lastModified: now, changeFrequency: "weekly", priority: 1 },
     { url: `${base}/pricing/`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${base}/qr-menu-cafe/`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
   ];
 }

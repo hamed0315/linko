@@ -25,6 +25,7 @@ export function Footer() {
           <b>دسترسی سریع</b>
           <Link href="/#benefits">مزیت‌ها</Link>
           <Link href="/#templates">منوی دیجیتال قالب‌ها</Link>
+          <Link href="/qr-menu-cafe/">منوی QR کافه</Link>
           <Link href="/#work">نمونه‌کار پیتزا پاز</Link>
           <Link href="/pricing/">تعرفه و قیمت کامل</Link>
           <Link href="/#faq">سوالات متداول</Link>
