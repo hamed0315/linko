@@ -1,6 +1,6 @@
-import { ArrowLeft, ExternalLink, MapPin, Phone, QrCode } from "lucide-react";
+import Image from "next/image";
+import { ArrowLeft, Check, ExternalLink, MapPin, Phone, QrCode } from "lucide-react";
 import { whatsappLink } from "@/lib/site";
-import { PizzaPazRail } from "@/components/pizza-paz-rail";
 
 export function PizzaPaz() {
   return (
@@ -12,7 +12,30 @@ export function PizzaPaz() {
         </div>
 
         <div className="work-feature">
-          <PizzaPazRail />
+          <div className="work-visual pizzapaz-visual" data-reveal>
+            <div className="pizzapaz-glow" aria-hidden="true" />
+            <div className="pizzapaz-brand-card">
+              <div className="pizzapaz-logo-ring">
+                <Image
+                  src="/images/pizzapaz-chef.webp"
+                  alt="لوگوی برند پیتزا پاز"
+                  width={220}
+                  height={220}
+                />
+              </div>
+              <div className="pizzapaz-brand-meta">
+                <span className="pizzapaz-brand-tag">
+                  <Check size={13} /> منوی دیجیتال · بدون هزینه ماهانه
+                </span>
+                <b>پیتزا پاز</b>
+                <small>منو QR اختصاصی · پرداخت یک‌باره</small>
+              </div>
+              <div className="pizzapaz-qr-chip">
+                <QrCode size={17} />
+                <span>QR اختصاصی هر میز</span>
+              </div>
+            </div>
+          </div>
 
           <div className="work-copy" data-reveal>
             <span className="project-tag">پروژه واقعی · بدون هزینه اشتراک ماهانه</span>
