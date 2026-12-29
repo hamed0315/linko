@@ -1,12 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Check, CreditCard, Globe, ShieldCheck, Sparkles, X } from "lucide-react";
 
 type Tone = "warn" | "amber" | "ok";
 
-const steps: Array<{
+type Step = {
   index: string;
   tone: Tone;
   tag: string;
@@ -17,7 +17,10 @@ const steps: Array<{
   icon: ReactNode;
   url?: string;
   urlOk?: boolean;
-}> = [
+  bills?: boolean;
+};
+
+const steps: Step[] = [
   {
     index: "01",
     tone: "warn",
@@ -39,6 +42,7 @@ const steps: Array<{
     desc: "هزینه اشتراک ماهانه یا سالانه ادامه دارد؛ حتی در ماه‌های کم‌فروش هم باید بپردازید.",
     metric: "هزینه سالانه: ۲ تا ۷ میلیون+",
     icon: <CreditCard size={19} />,
+    bills: true,
   },
   {
     index: "03",
@@ -56,38 +60,11 @@ const steps: Array<{
 
 export function OwnershipScene() {
   const [active, setActive] = useState(0);
-  const stepRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const activeRef = useRef(0);
   const wrapRef = useRef<HTMLDivElement | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const shellRef = useRef<HTMLDivElement | null>(null);
   const beamRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const idx = Number((entry.target as HTMLElement).dataset.index);
-            if (!Number.isNaN(idx)) setActive(idx);
-          }
-        });
-      },
-      { threshold: 0.45, rootMargin: "-20% 0px -25% 0px" }
-    );
-
-    stepRefs.current.forEach((el) => {
-      if (el) observer.observe(el);
-    });
-
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    stepRefs.current.forEach((el) => {
-      if (el) {
-        el.style.setProperty("--tilt-x", "0");
-        el.style.setProperty("--tilt-y", "0");
-      }
-    });
-  }, [active]);
 
   useEffect(() => {
     const wrap = wrapRef.current;
@@ -96,19 +73,28 @@ export function OwnershipScene() {
 
     const update = () => {
       raf = 0;
+      const stage = stageRef.current;
+      const shell = shellRef.current;
+      if (!stage || !shell) return;
+
       const rect = wrap.getBoundingClientRect();
-      const vh = window.innerHeight || 800;
-      const start = vh * 0.82;
-      const end = -rect.height + vh * 0.22;
-      const denom = start - end;
-      const p = denom !== 0 ? Math.min(1, Math.max(0, (start - rect.top) / denom)) : 0;
-      const travel = Math.max(0, rect.height - 140);
+      const stickyTop = window.innerWidth <= 820 ? 72 : 96;
+      const stageH = stage.offsetHeight || 1;
+      const total = Math.max(1, rect.height - stageH);
+      const p = Math.min(1, Math.max(0, (stickyTop - rect.top) / total));
+
+      wrap.style.setProperty("--ownership-p", `${(p * 100).toFixed(1)}%`);
 
       if (beamRef.current) {
+        const travel = Math.max(0, shell.offsetHeight - 120);
         beamRef.current.style.transform = `translate3d(0, ${(p * travel).toFixed(1)}px, 0)`;
-        beamRef.current.style.opacity = p > 0.01 && p < 0.99 ? "1" : "0.35";
       }
-      wrap.style.setProperty("--beam", `${(p * 100).toFixed(1)}%`);
+
+      const idx = Math.min(steps.length - 1, Math.floor(p * steps.length));
+      if (idx !== activeRef.current) {
+        activeRef.current = idx;
+        setActive(idx);
+      }
     };
 
     const onScroll = () => {
@@ -126,28 +112,26 @@ export function OwnershipScene() {
     };
   }, []);
 
-  const onPointerMove = useCallback(
-    (e: React.PointerEvent<HTMLDivElement>) => {
-      if (typeof window === "undefined") return;
-      if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-      const el = stepRefs.current[active];
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      const px = (e.clientX - r.left) / r.width - 0.5;
-      const py = (e.clientY - r.top) / r.height - 0.5;
-      el.style.setProperty("--tilt-x", (-py * 4.5).toFixed(2));
-      el.style.setProperty("--tilt-y", (px * 6).toFixed(2));
-    },
-    [active]
-  );
+  const step = steps[active];
+  const prev = active > 0 ? steps[active - 1] : null;
+  const next = active < steps.length - 1 ? steps[active + 1] : null;
 
-  const onPointerLeave = useCallback(() => {
-    const el = stepRefs.current[active];
-    if (el) {
-      el.style.setProperty("--tilt-x", "0");
-      el.style.setProperty("--tilt-y", "0");
-    }
-  }, [active]);
+  const handleMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (typeof window === "undefined") return;
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    const el = e.currentTarget;
+    const r = el.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width - 0.5;
+    const py = (e.clientY - r.top) / r.height - 0.5;
+    el.style.setProperty("--tilt-x", (-py * 3).toFixed(2));
+    el.style.setProperty("--tilt-y", (px * 4).toFixed(2));
+  };
+
+  const handleLeave = (e: React.PointerEvent<HTMLElement>) => {
+    const el = e.currentTarget;
+    el.style.setProperty("--tilt-x", "0");
+    el.style.setProperty("--tilt-y", "0");
+  };
 
   return (
     <section className="section ownership-section" id="benefits" aria-label="مقایسه اجاره ماهانه و مالکیت دامنه">
@@ -165,65 +149,55 @@ export function OwnershipScene() {
           </p>
         </div>
 
-        <div
-          className="ownership-single"
-          ref={wrapRef}
-          onPointerMove={onPointerMove}
-          onPointerLeave={onPointerLeave}
-        >
-          <div className="ownership-rail" aria-hidden="true">
-            <div className="ownership-beam-head" ref={beamRef} />
-          </div>
+        <div className="ov-wrap" ref={wrapRef}>
+          <div className="ov-stage" ref={stageRef}>
+            <div className="ov-deck">
+              <div className="ov-rail" aria-hidden="true">
+                <div className="ov-beam" ref={beamRef} />
+              </div>
 
-          <div className="ownership-steps">
-            {steps.map((step, idx) => {
-              const stateClass =
-                idx === active ? "is-active" : idx < active ? "is-passed" : "";
+              <div className="ov-shell" ref={shellRef}>
+                {prev && (
+                  <div className="ov-layer ov-prev" data-tone={prev.tone} aria-hidden="true">
+                    <span className="ov-big">{prev.index}</span>
+                  </div>
+                )}
 
-              return (
-                <div
-                  key={step.title}
-                  className={`ownership-step ${stateClass}`.trim()}
-                  data-index={idx}
+                <article
+                  key={step.index}
+                  className="ov-card"
                   data-tone={step.tone}
-                  style={{ ["--stack-i" as string]: idx }}
-                  ref={(el) => {
-                    stepRefs.current[idx] = el;
-                  }}
+                  onPointerMove={handleMove}
+                  onPointerLeave={handleLeave}
                 >
-                  <div className="ownership-step-top">
-                    <span className="ownership-step-icon">{step.icon}</span>
-                    <div className="ownership-step-meta">
-                      <span className="ownership-step-tag">{step.tag}</span>
-                      <span className="ownership-step-index">{step.index}</span>
+                  <span className="ov-big" aria-hidden="true">{step.index}</span>
+
+                  <div className="ov-top">
+                    <span className="ov-icon">{step.icon}</span>
+                    <div className="ov-top-meta">
+                      <span className="ov-tag">{step.tag}</span>
+                      <span className="ov-step">مرحله {step.index} از ۰۳</span>
                     </div>
                   </div>
+
                   <h3>{step.title}</h3>
                   <p>{step.desc}</p>
 
                   {step.url && (
-                    <div className={step.urlOk ? "ownership-url ok" : "ownership-url warn"}>
+                    <div className={step.urlOk ? "ov-url ok" : "ov-url warn"}>
                       {step.urlOk ? <Check size={13} /> : <X size={13} />}
-                      <span>{step.url}</span>
-                      <span className="url-tag">
-                        {step.urlOk ? "دامنه متعلق به شما" : "زیردامنه پلتفرم"}
-                      </span>
+                      <span dir="ltr">{step.url}</span>
+                      <span className="ov-url-tag">{step.urlOk ? "دامنه متعلق به شما" : "زیردامنه پلتفرم"}</span>
                     </div>
                   )}
 
-                  {idx === 1 && (
-                    <div className="ownership-bills" aria-hidden="true">
+                  {step.bills && (
+                    <div className="ov-bills" aria-hidden="true">
                       {Array.from({ length: 12 }).map((_, i) => (
                         <span
                           key={i}
-                          className={
-                            active === 1
-                              ? "ob-chip is-billing"
-                              : active > 1
-                              ? "ob-chip is-cleared"
-                              : "ob-chip"
-                          }
-                          style={{ transitionDelay: `${i * 35}ms` }}
+                          className="ov-chip"
+                          style={{ animationDelay: `${i * 32}ms` }}
                         >
                           ماه {i + 1}
                         </span>
@@ -231,13 +205,26 @@ export function OwnershipScene() {
                     </div>
                   )}
 
-                  <div className="ownership-step-foot">
+                  <div className="ov-foot">
                     <span>{step.metric}</span>
-                    <span className="ownership-step-badge">{step.badge}</span>
+                    <span className="ov-badge">{step.badge}</span>
                   </div>
-                </div>
-              );
-            })}
+                </article>
+
+                {next && (
+                  <div className="ov-layer ov-next" data-tone={next.tone} aria-hidden="true">
+                    <span className="ov-big">{next.index}</span>
+                    <div className="ov-next-peek">
+                      <span>مرحله بعد</span>
+                      <b>{next.index}</b>
+                      <span>{next.tag}</span>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="ov-progress" aria-hidden="true"><i /></div>
           </div>
         </div>
       </div>
