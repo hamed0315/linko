@@ -518,3 +518,55 @@ body{-webkit-overflow-scrolling:touch}
   .pizzapaz-stats-head b{font-size:17px}
   .pizzapaz-stat-grid{grid-template-columns:1fr}
 }
+
+
+/* Mobile Hero: image first, then text */
+@media(max-width:820px){
+  .hero-visual{order:-1;min-height:200px;margin-top:0;margin-bottom:8px}
+  .hero-photo{aspect-ratio:16/9;border-radius:18px}
+  .hero-badges{inset:auto 8px 8px 8px}
+  .hero-badge{font-size:9px;padding:6px 8px}
+}
+
+
+/* ================= Final Mobile-First Hero Standardization ================= */
+.hero-section{padding:20px 0 10px !important}
+.hero-grid{display:grid !important;grid-template-columns:1fr 1.03fr !important;gap:32px !important;align-items:center !important;min-height:0 !important}
+.hero-copy{padding:0 !important}
+.hero-visual{position:relative !important;height:auto !important;min-height:0 !important;margin:0 !important;padding:0 !important;display:block !important}
+.hero-photo{position:relative !important;inset:auto !important;width:100% !important;max-width:520px !important;aspect-ratio:16/10 !important;height:auto !important;border-radius:24px !important;overflow:hidden !important;margin-inline:auto !important;border:4px solid rgba(255,254,250,.72) !important;box-shadow:0 22px 60px rgba(0,0,0,.5) !important;transform:none !important}
+.hero-photo img{object-fit:cover !important;object-position:center 55% !important}
+.hero-gradient-orb{display:none !important}
+
+@media(max-width:820px){
+  .hero-section{padding:12px 0 8px !important}
+  .hero-grid{grid-template-columns:1fr !important;gap:12px !important}
+  .hero-visual{order:-1 !important;width:100% !important}
+  .hero-copy{order:0 !important;text-align:right !important}
+  .hero-photo{max-width:100% !important;aspect-ratio:16/9.5 !important;border-radius:18px !important;border-width:3px !important}
+  .eyebrow{font-size:10px !important;padding:6px 10px !important;gap:6px !important}
+  .eyebrow-icon{width:20px !important;height:20px !important}
+  .hero-copy h1{font-size:clamp(28px,8.2vw,38px) !important;line-height:1.25 !important;letter-spacing:-1px !important;margin:10px 0 8px !important}
+  .hero-lead{font-size:12.5px !important;line-height:1.85 !important;margin:0 !important;display:-webkit-box !important;-webkit-line-clamp:3 !important;-webkit-box-orient:vertical !important;overflow:hidden !important}
+  .hero-actions{display:grid !important;grid-template-columns:1fr 1fr !important;gap:8px !important;margin-top:14px !important}
+  .hero-actions .button{padding:10px 8px !important;font-size:11.5px !important;min-height:44px !important;width:100% !important;gap:6px !important}
+  .hero-actions .button svg{width:14px !important;height:14px !important}
+  .hero-checks{display:flex !important;flex-wrap:wrap !important;gap:6px 10px !important;margin-top:12px !important;font-size:10px !important}
+  .hero-checks svg{width:12px !important;height:12px !important}
+  .hero-quick-industries{display:flex !important;flex-wrap:nowrap !important;overflow-x:auto !important;gap:6px !important;margin-top:10px !important;padding-bottom:3px !important;scrollbar-width:none !important}
+  .hero-quick-industries::-webkit-scrollbar{display:none !important}
+  .hero-pill{flex:0 0 auto !important;font-size:10px !important;padding:6px 10px !important;white-space:nowrap !important}
+  .hero-badges{inset:auto 8px 8px 8px !important}
+  .hero-badge{font-size:8.5px !important;padding:5px 7px !important;gap:4px !important}
+  .hero-badge svg{width:11px !important;height:11px !important}
+}
+
+/* Mobile sticky CTA bar */
+.mobile-cta-bar{display:none}
+@media(max-width:820px){
+  .mobile-cta-bar{display:grid !important;grid-template-columns:1.35fr .8fr !important;gap:8px !important;position:fixed !important;inset-inline:12px !important;bottom:12px !important;z-index:70 !important;padding:8px !important;border-radius:18px !important;background:rgba(7,10,8,.88) !important;backdrop-filter:blur(14px) !important;border:1px solid rgba(40,207,149,.28) !important;box-shadow:0 12px 32px rgba(0,0,0,.5) !important}
+  .mobile-cta-bar a{display:inline-flex !important;align-items:center !important;justify-content:center !important;gap:6px !important;border-radius:12px !important;min-height:42px !important;font-size:11.5px !important;font-weight:800 !important;text-decoration:none !important}
+  .mcta-primary{background:linear-gradient(135deg,#2ad99c,#0d9f6d) !important;color:#04130d !important}
+  .mcta-secondary{background:rgba(255,255,255,.06) !important;color:#f2f6f3 !important;border:1px solid rgba(255,255,255,.09) !important}
+  body{padding-bottom:74px !important}
+}
