@@ -568,5 +568,7 @@ body{-webkit-overflow-scrolling:touch}
   .mobile-cta-bar a{display:inline-flex !important;align-items:center !important;justify-content:center !important;gap:6px !important;border-radius:12px !important;min-height:42px !important;font-size:11.5px !important;font-weight:800 !important;text-decoration:none !important}
   .mcta-primary{background:linear-gradient(135deg,#2ad99c,#0d9f6d) !important;color:#04130d !important}
   .mcta-secondary{background:rgba(255,255,255,.06) !important;color:#f2f6f3 !important;border:1px solid rgba(255,255,255,.09) !important}
-  body{padding-bottom:74px !important}
+  body{padding-bottom:0 !important}
 }
+
+.mobile-cta-bar{display:none !important}

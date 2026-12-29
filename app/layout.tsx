@@ -4,7 +4,6 @@ import "./globals.css";
 import { siteConfig } from "@/lib/site";
 import { RevealProvider } from "@/components/reveal";
 import { ScrollSkate } from "@/components/scroll-skate";
-import { MobileCtaBar } from "@/components/mobile-cta-bar";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -71,7 +70,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <RevealProvider />
         <ScrollSkate />
         {children}
-        <MobileCtaBar />
       </body>
     </html>
   );

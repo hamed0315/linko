@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowUpLeft, Check, Coffee, Flame, QrCode, Sparkles, UtensilsCrossed } from "lucide-react";
+import { ArrowLeft, ArrowUpLeft, Coffee, Flame, QrCode, Sparkles, UtensilsCrossed } from "lucide-react";
 import { whatsappLink } from "@/lib/site";
 
 export function Hero() {
@@ -11,18 +11,18 @@ export function Hero() {
           <div className="hero-copy">
             <span className="eyebrow">
               <span className="eyebrow-icon"><Sparkles size={13} /></span>
-              منوی QR اختصاصی · پرداخت یک‌باره
+              طراحی اختصاصی منو QR · پرداخت یک‌باره
             </span>
 
             <h1>
-              منوی دیجیتال کافه و رستوران
+              منوی دیجیتال کافه، رستوران و فست‌فود
               <br />
-              <em>یک‌بار طراحی، بدون اشتراک</em>
+              <em>بدون اشتراک ماهانه</em>
             </h1>
 
             <p className="hero-lead">
-              منو روی دامنه برند خودت، با پنل تغییر آنی قیمت و ۰ تومان اشتراک ماهانه؛
-              مشتری فقط با یک اسکن وارد منو می‌شود.
+              منو روی دامنه برند خودت، با پنل تغییر آنی قیمت و ۰ تومان هزینه اشتراک؛
+              مشتری فقط با یک اسکن QR وارد منو می‌شود.
             </p>
 
             <div className="hero-actions">
@@ -37,12 +37,6 @@ export function Hero() {
               <Link className="button button-secondary" href="/pricing/">
                 تعرفه‌ها <ArrowLeft size={15} />
               </Link>
-            </div>
-
-            <div className="hero-checks">
-              <span><Check size={13} /> ۰ تومان اشتراک ماهانه</span>
-              <span><Check size={13} /> دامنه اختصاصی</span>
-              <span><Check size={13} /> تغییر آنی قیمت</span>
             </div>
 
             <div className="hero-quick-industries" aria-label="راهکارهای صنفی">
