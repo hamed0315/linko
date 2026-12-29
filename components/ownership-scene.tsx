@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Check, CreditCard, Globe, ShieldCheck, Sparkles, X } from "lucide-react";
+import { ArrowDown, Check, CreditCard, Globe, ShieldCheck, Sparkles, X } from "lucide-react";
 
 type Tone = "warn" | "amber" | "ok";
 
@@ -18,6 +18,7 @@ type Step = {
   url?: string;
   urlOk?: boolean;
   bills?: boolean;
+  points?: string[];
 };
 
 const steps: Step[] = [
@@ -25,19 +26,20 @@ const steps: Step[] = [
     index: "01",
     tone: "warn",
     tag: "ریسک اجاره‌ای",
-    badge: "زیردامنه پلتفرم",
+    badge: "بدون مالکیت دامنه",
     title: "زیردامنه اجاره‌ای پلتفرم رقبا",
     desc: "منوی شما روی دامنه پلتفرم است؛ ماهانه اجاره می‌دهید و مالک منو و دامنه نیستید.",
     metric: "مالکیت: پلتفرم",
     icon: <Globe size={19} />,
     url: "menuchee.ir/cafe-name",
     urlOk: false,
+    points: ["پرداخت ماهانه یا سالانه", "وابستگی به پنل پلتفرم"],
   },
   {
     index: "02",
     tone: "amber",
     tag: "هزینه پنهان",
-    badge: "12 قبض در سال",
+    badge: "هزینه مستمر",
     title: "12 قبض ماهانه در سال",
     desc: "هزینه اشتراک ماهانه یا سالانه ادامه دارد؛ حتی در ماه‌های کم‌فروش هم باید بپردازید.",
     metric: "هزینه سالانه: 2 تا 7 میلیون+",
@@ -48,13 +50,14 @@ const steps: Step[] = [
     index: "03",
     tone: "ok",
     tag: "مالکیت کامل",
-    badge: "دامنه اختصاصی شما",
+    badge: "بدون اشتراک ماهانه",
     title: "دامنه اختصاصی برند شما + پرداخت یک‌باره",
     desc: "یک‌بار طراحی می‌کنید، منو روی دامنه خودتان است و 0 تومان اشتراک ماهانه یا سالانه می‌دهید.",
     metric: "0 تومان پس از تحویل · دائمی",
     icon: <ShieldCheck size={19} />,
     url: "cafe-name.ir",
     urlOk: true,
+    points: ["مالکیت دائمی دامنه", "تغییر آنی قیمت"],
   },
 ];
 
@@ -70,7 +73,7 @@ export function OwnershipScene() {
     const wrap = wrapRef.current;
     const stage = stageRef.current;
     if (!wrap || !stage) return;
-    const stickyTop = window.innerWidth <= 820 ? 72 : 96;
+    const stickyTop = window.innerWidth <= 820 ? 70 : 92;
     const rect = wrap.getBoundingClientRect();
     const wrapTop = window.scrollY + rect.top;
     const travel = Math.max(1, rect.height - stage.offsetHeight);
@@ -89,7 +92,7 @@ export function OwnershipScene() {
       if (!stage) return;
 
       const rect = wrap.getBoundingClientRect();
-      const stickyTop = window.innerWidth <= 820 ? 72 : 96;
+      const stickyTop = window.innerWidth <= 820 ? 70 : 92;
       const travel = Math.max(1, rect.height - stage.offsetHeight);
       const p = Math.min(1, Math.max(0, (stickyTop - rect.top) / travel));
 
@@ -149,8 +152,8 @@ export function OwnershipScene() {
         <div className="ov-wrap" ref={wrapRef}>
           <div className="ov-stage" ref={stageRef}>
             <div className="ov-deck">
-              {/* Step rail (desktop) */}
               <div className="ov-rail-steps" role="tablist" aria-label="مراحل مقایسه">
+                <span className="ov-rail-track" aria-hidden="true"><i /></span>
                 {steps.map((s, i) => (
                   <button
                     key={s.index}
@@ -161,17 +164,14 @@ export function OwnershipScene() {
                     data-tone={s.tone}
                     onClick={() => jumpTo(i)}
                   >
-                    <span>{s.index}</span>
+                    <span dir="ltr">{s.index}</span>
                   </button>
                 ))}
-                <span className="ov-rail-track" aria-hidden="true"><i /></span>
               </div>
 
               <div className="ov-shell">
                 {prev && (
-                  <div className="ov-layer ov-prev" data-tone={prev.tone} aria-hidden="true">
-                    <span className="ov-big">{prev.index}</span>
-                  </div>
+                  <div className="ov-layer ov-prev" data-tone={prev.tone} aria-hidden="true" />
                 )}
 
                 <article
@@ -183,13 +183,12 @@ export function OwnershipScene() {
                   <span className="ov-big" aria-hidden="true">{step.index}</span>
 
                   <div className="ov-top">
-                    <span className="ov-icon">{step.icon}</span>
-                    <div className="ov-top-meta">
+                    <div className="ov-top-right">
+                      <span className="ov-icon">{step.icon}</span>
                       <span className="ov-tag">{step.tag}</span>
                     </div>
-                    <span className="ov-step-badge" aria-label={`مرحله ${step.index} از ${TOTAL}`}>
-                      <b>{step.index}</b>
-                      <small>/ {TOTAL}</small>
+                    <span className="ov-step-badge">
+                      مرحله <b dir="ltr">{step.index}</b> از <b dir="ltr">{TOTAL}</b>
                     </span>
                   </div>
 
@@ -204,10 +203,20 @@ export function OwnershipScene() {
                     </div>
                   )}
 
+                  {step.points && (
+                    <ul className="ov-points">
+                      {step.points.map((p) => (
+                        <li key={p}>
+                          {step.urlOk ? <Check size={13} /> : <X size={13} />} {p}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+
                   {step.bills && (
                     <div className="ov-bills" aria-hidden="true">
                       {Array.from({ length: 12 }).map((_, i) => (
-                        <span key={i} className="ov-chip" style={{ animationDelay: `${i * 32}ms` }}>
+                        <span key={i} className="ov-chip" style={{ animationDelay: `${i * 28}ms` }}>
                           ماه {i + 1}
                         </span>
                       ))}
@@ -216,7 +225,7 @@ export function OwnershipScene() {
                   )}
 
                   <div className="ov-foot">
-                    <span>{step.metric}</span>
+                    <span className="ov-metric">{step.metric}</span>
                     <span className="ov-badge">{step.badge}</span>
                   </div>
                 </article>
@@ -224,12 +233,21 @@ export function OwnershipScene() {
                 {next && (
                   <div className="ov-layer ov-next" data-tone={next.tone} aria-hidden="true">
                     <span className="ov-big">{next.index}</span>
-                    <div className="ov-next-peek">
-                      <span>مرحله بعد</span>
-                      <b>{next.index}</b>
-                      <span>{next.tag}</span>
-                    </div>
                   </div>
+                )}
+
+                {next && (
+                  <button
+                    type="button"
+                    className="ov-next-pill"
+                    data-tone={next.tone}
+                    onClick={() => jumpTo(active + 1)}
+                  >
+                    <span>مرحله بعد:</span>
+                    <b dir="ltr">{next.index}</b>
+                    <span>{next.tag}</span>
+                    <ArrowDown size={13} />
+                  </button>
                 )}
               </div>
 

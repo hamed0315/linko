@@ -865,3 +865,113 @@ body{-webkit-overflow-scrolling:touch}
   .ov-card,.ov-chip{animation:none}
   .ov-card,.ov-layer{transition:none}
 }
+
+
+/* ================= Ownership V5: Balanced, clean watermark, clear RTL badge, next pill ================= */
+.ownership-section .ov-wrap{height:225vh;position:relative}
+.ownership-section .ov-stage{position:sticky;top:92px}
+.ownership-section .ov-deck{position:relative;max-width:780px;margin-inline:auto;padding-top:14px;perspective:none !important}
+
+.ownership-section .ov-shell{position:relative;margin-bottom:56px;transform-style:flat !important;perspective:none !important}
+
+.ownership-section .ov-card{position:relative;z-index:2;display:flex;flex-direction:column;min-height:405px;padding:26px 28px 22px;border-radius:26px;border:1px solid var(--accent-border);background:#0b110e !important;box-shadow:0 22px 50px rgba(0,0,0,.45),0 0 0 1px var(--accent-soft) inset;overflow:hidden;transform:none !important;transform-style:flat !important;backface-visibility:visible !important;transition:border-color .3s,box-shadow .3s;animation:ovCardIn .36s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes ovCardIn{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
+.ownership-section .ov-card::after{display:none !important}
+.ownership-section .ov-card::before{content:"";position:absolute;inset:0;z-index:0;border-radius:inherit;pointer-events:none;background:radial-gradient(380px circle at var(--mx,50%) var(--my,0%), var(--accent-soft), transparent 65%);opacity:.9}
+.ownership-section .ov-card > :not(.ov-big){position:relative;z-index:1}
+
+/* Watermark clean at left-center empty area */
+.ownership-section .ov-big{position:absolute !important;left:12px !important;top:50% !important;bottom:auto !important;transform:translateY(-50%) !important;z-index:0 !important;font-family:Arial,Helvetica,sans-serif !important;font-size:clamp(88px,10vw,116px) !important;line-height:.8 !important;font-weight:900 !important;letter-spacing:-5px !important;color:var(--accent) !important;opacity:.075 !important;pointer-events:none !important;user-select:none !important}
+
+/* Header */
+.ownership-section .ov-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ownership-section .ov-top-right{display:flex;align-items:center;gap:10px;min-width:0}
+.ownership-section .ov-icon{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);flex-shrink:0}
+.ownership-section .ov-tag{font-size:10.5px;font-weight:800;padding:5px 11px;border-radius:999px;background:var(--accent-soft);border:1px solid var(--accent-border);color:var(--accent);white-space:nowrap}
+.ownership-section .ov-step-badge{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:11px;font-weight:700;color:var(--ink-soft);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ownership-section .ov-step-badge b{font-family:Arial,sans-serif;font-size:13px;font-weight:900;color:var(--accent)}
+
+.ownership-section .ov-card h3{margin:16px 0 8px;font-size:clamp(20px,2.2vw,24px);line-height:1.45;font-weight:900;color:var(--ink)}
+.ownership-section .ov-card p{margin:0;font-size:13px;line-height:2;color:#a9b8af;max-width:540px}
+
+/* URL morph chip */
+.ownership-section .ov-url{display:flex;align-items:center;gap:8px;margin-top:14px;padding:10px 12px;border-radius:12px;font-size:11.5px;direction:ltr;text-align:left;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;border:1px solid;width:fit-content;max-width:100%}
+.ownership-section .ov-url.warn{background:rgba(255,138,61,.08);border-color:rgba(255,138,61,.32);color:#ffb07a}
+.ownership-section .ov-url.ok{background:rgba(40,207,149,.1);border-color:rgba(40,207,149,.42);color:var(--green)}
+.ownership-section .ov-url-tag{margin-left:6px;font-family:"Vazirmatn",Tahoma,sans-serif;font-size:9.5px;direction:rtl;padding:3px 8px;border-radius:99px;background:rgba(255,255,255,.06);color:#cbd9d0;white-space:nowrap}
+.ownership-section .ov-url.ok .ov-url-tag{background:rgba(40,207,149,.16);color:var(--green)}
+
+/* Micro points to balance card 1 & 3 */
+.ownership-section .ov-points{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:7px;max-width:440px}
+.ownership-section .ov-points li{display:flex;align-items:center;gap:7px;font-size:11.5px;color:#c3d2c8;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.035);border:1px solid var(--line);width:fit-content}
+.ownership-section .ov-points li svg{color:var(--accent);flex-shrink:0}
+
+/* 12 bills */
+.ownership-section .ov-bills{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:14px;max-width:540px}
+.ownership-section .ov-chip{padding:7px 4px;border-radius:8px;font-size:8.5px;text-align:center;background:rgba(255,138,61,.12);border:1px solid rgba(255,138,61,.4);color:#ffb07a;animation:ovChipIn .34s ease-out backwards}
+@keyframes ovChipIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ownership-section .ov-bills-count{grid-column:1/-1;font-size:9.5px;color:var(--accent);text-align:left;margin-top:2px;font-family:Arial,sans-serif}
+
+/* Footer */
+.ownership-section .ov-foot{margin-top:auto;padding-top:14px;border-top:1px solid rgba(255,255,255,.09);display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11.5px;color:#cbd9d0}
+.ownership-section .ov-metric{color:#d6e3da}
+.ownership-section .ov-badge{font-size:10px;font-weight:800;color:var(--accent);padding:3px 9px;border-radius:99px;background:var(--accent-soft);border:1px solid var(--accent-border);white-space:nowrap}
+
+/* Layers */
+.ownership-section .ov-layer{position:absolute;inset:0;z-index:1;border-radius:26px;background:#070b09 !important;border:1px solid var(--line);overflow:hidden;pointer-events:none;transition:transform .3s ease,opacity .3s;transform-style:flat !important}
+.ownership-section .ov-prev{transform:translateY(-12px) scale(.96) !important;opacity:.4 !important;border-color:rgba(255,255,255,.07) !important;box-shadow:none !important}
+.ownership-section .ov-next{transform:translateY(24px) scale(.965) !important;opacity:.96 !important;border-color:var(--accent-border) !important;box-shadow:0 10px 26px rgba(0,0,0,.25) !important}
+.ownership-section .ov-next .ov-big{opacity:.06 !important;left:18px !important}
+
+/* Clear next-stage pill */
+.ownership-section .ov-next-pill{position:absolute;left:50%;bottom:-18px;transform:translateX(-50%);z-index:6;display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:#0d1511;border:1px solid var(--accent-border);color:#cbd9d0;font-size:10.5px;font-weight:700;cursor:pointer;box-shadow:0 10px 24px rgba(0,0,0,.45);transition:.2s;white-space:nowrap}
+.ownership-section .ov-next-pill b{font-family:Arial,sans-serif;color:var(--accent);font-size:12px}
+.ownership-section .ov-next-pill:hover{border-color:var(--accent);color:var(--ink);transform:translateX(-50%) translateY(-2px)}
+.ownership-section .ov-next-pill svg{color:var(--accent)}
+
+/* Continuous step rail */
+.ownership-section .ov-rail-steps{display:none;position:absolute;inset-inline-start:-62px;top:50%;transform:translateY(-50%);flex-direction:column;align-items:center;justify-content:space-between;gap:20px;z-index:5;padding:4px 0}
+@media(min-width:1080px){.ownership-section .ov-rail-steps{display:flex}}
+.ownership-section .ov-rail-track{position:absolute;inset-block:25px 25px;left:50%;transform:translateX(-50%);width:2px;background:rgba(255,255,255,.1);border-radius:99px;z-index:1;overflow:hidden}
+.ownership-section .ov-rail-track i{display:block;width:100%;height:var(--ownership-p,0%);background:linear-gradient(180deg,#ff8a3d,#28cf95);transition:height .12s linear}
+.ownership-section .ov-rail-btn{position:relative;z-index:2;width:42px;height:42px;border-radius:14px;border:1px solid var(--line);background:#0b100d;color:var(--muted);font-family:Arial,sans-serif;font-size:12px;font-weight:900;cursor:pointer;transition:.22s;display:grid;place-items:center}
+.ownership-section .ov-rail-btn:hover{border-color:rgba(40,207,149,.45);color:var(--ink)}
+.ownership-section .ov-rail-btn.is-active{background:var(--accent-soft);border-color:var(--accent-border);color:var(--accent);transform:scale(1.08);box-shadow:0 0 22px -8px var(--accent)}
+
+.ownership-section .ov-progress{display:none;max-width:780px;margin:6px auto 0;height:3px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.ownership-section .ov-progress i{display:block;height:100%;width:var(--ownership-p,0%);background:linear-gradient(90deg,#ff8a3d,#28cf95);transition:width .12s linear}
+
+@media(max-width:820px){
+  .ownership-section .ov-wrap{height:210vh}
+  .ownership-section .ov-stage{top:70px}
+  .ownership-section .ov-deck{padding-top:8px}
+  .ownership-section .ov-shell{margin-bottom:46px}
+  .ownership-section .ov-card{min-height:380px;padding:18px 16px 16px;border-radius:20px}
+  .ownership-section .ov-top{gap:8px}
+  .ownership-section .ov-icon{width:36px;height:36px;border-radius:11px}
+  .ownership-section .ov-tag{font-size:9.5px;padding:4px 9px}
+  .ownership-section .ov-step-badge{font-size:9.5px;padding:4px 9px;gap:4px}
+  .ownership-section .ov-step-badge b{font-size:11.5px}
+  .ownership-section .ov-card h3{font-size:17.5px;margin:12px 0 6px}
+  .ownership-section .ov-card p{font-size:11.5px;line-height:1.85}
+  .ownership-section .ov-points li{font-size:10px;padding:6px 8px}
+  .ownership-section .ov-url{font-size:10px;padding:8px 10px;margin-top:10px}
+  .ownership-section .ov-url-tag{font-size:8px;padding:2px 6px}
+  .ownership-section .ov-bills{gap:4px;margin-top:10px}
+  .ownership-section .ov-chip{font-size:7px;padding:5px 2px;border-radius:6px}
+  .ownership-section .ov-bills-count{font-size:8px}
+  .ownership-section .ov-foot{padding-top:11px;margin-top:11px;font-size:10px}
+  .ownership-section .ov-badge{font-size:8.5px;padding:2px 7px}
+  .ownership-section .ov-next{transform:translateY(18px) scale(.97) !important}
+  .ownership-section .ov-next-pill{bottom:-15px;padding:6px 11px;font-size:9px;gap:4px}
+  .ownership-section .ov-next-pill b{font-size:10px}
+  .ownership-section .ov-big{font-size:68px !important;left:6px !important;top:64px !important;bottom:auto !important;transform:none !important;opacity:.05 !important;letter-spacing:-3px !important}
+  .ownership-section .ov-progress{display:block}
+  .ownership-section .ov-rail-steps{display:none !important}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .ownership-section .ov-progress,.ownership-section .ov-rail-track{display:none}
+  .ownership-section .ov-card,.ownership-section .ov-chip{animation:none}
+  .ownership-section .ov-card,.ownership-section .ov-layer{transition:none}
+}
