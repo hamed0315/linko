@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { ArrowDown, BadgeCheck, Check, CreditCard, Globe, ShieldCheck, Sparkles, X } from "lucide-react";
+import { ArrowDown, ArrowLeft, BadgeCheck, Check, CreditCard, Globe, Lock, QrCode, ShieldCheck, Sparkles, Unlock, X } from "lucide-react";
 
 type Tone = "warn" | "amber" | "ok";
 
@@ -53,22 +53,24 @@ const steps: Step[] = [
     badge: "بدون اشتراک ماهانه",
     title: "دامنه اختصاصی برند شما + پرداخت یک‌باره",
     desc: "یک‌بار طراحی می‌کنید، منو روی دامنه خودتان است و 0 تومان اشتراک ماهانه یا سالانه می‌دهید.",
-    metric: "0 تومان پس از تحویل · دائمی",
+    metric: "دامنه به نام برند شما",
     icon: <ShieldCheck size={19} />,
     url: "cafe-name.ir",
     urlOk: true,
-    points: ["مالکیت دائمی دامنه", "تغییر آنی قیمت"],
   },
 ];
 
 const TOTAL = "03";
+const URL_03 = "cafe-name.ir";
 
 export function OwnershipScene() {
   const [active, setActive] = useState(0);
   const [billCount, setBillCount] = useState(12);
   const [cleared, setCleared] = useState(false);
-  const [typedChars, setTypedChars] = useState(12);
-  const [stamped, setStamped] = useState(true);
+  const [lockOpen, setLockOpen] = useState(false);
+  const [typedChars, setTypedChars] = useState(0);
+  const [sealed, setSealed] = useState(false);
+  const [stamped, setStamped] = useState(false);
 
   const activeRef = useRef(0);
   const wrapRef = useRef<HTMLDivElement | null>(null);
@@ -117,14 +119,18 @@ export function OwnershipScene() {
         setBillCount(count);
         setCleared(sub > 0.8);
       } else if (idx === 2) {
-        setCleared(true);
-        const chars = Math.min(12, Math.max(0, Math.ceil(sub * 14)));
-        setTypedChars(chars);
-        setStamped(sub > 0.28);
+        setLockOpen(sub > 0.32);
+        const urlLen = URL_03.length;
+        const typed = Math.min(urlLen, Math.round(Math.max(0, (sub - 0.32) / 0.36) * urlLen));
+        setTypedChars(typed);
+        setSealed(sub > 0.68);
+        setStamped(sub > 0.82);
       } else {
         setBillCount(12);
         setCleared(false);
+        setLockOpen(false);
         setTypedChars(0);
+        setSealed(false);
         setStamped(false);
       }
     };
@@ -148,9 +154,7 @@ export function OwnershipScene() {
   const prev = active > 0 ? steps[active - 1] : null;
   const next = active < steps.length - 1 ? steps[active + 1] : null;
 
-  const fullUrl = step.url ?? "";
-  const shownUrl =
-    active === 2 ? fullUrl.slice(0, Math.max(1, typedChars)) : fullUrl;
+  const shownUrl = active === 2 ? URL_03.slice(0, Math.max(0, typedChars)) : step.url ?? "";
   const costMax = Math.max(2, Math.round(2 + (billCount / 12) * 5));
 
   const handleMove = (e: React.PointerEvent<HTMLElement>) => {
@@ -199,9 +203,7 @@ export function OwnershipScene() {
               </div>
 
               <div className="ov-shell">
-                {prev && (
-                  <div className="ov-layer ov-prev" data-tone={prev.tone} aria-hidden="true" />
-                )}
+                {prev && <div className="ov-layer ov-prev" data-tone={prev.tone} aria-hidden="true" />}
 
                 <article
                   key={step.index}
@@ -209,9 +211,7 @@ export function OwnershipScene() {
                   data-tone={step.tone}
                   onPointerMove={handleMove}
                 >
-                  <span className="ov-big ov-st" style={{ ["--st" as string]: 0 }} aria-hidden="true">
-                    {step.index}
-                  </span>
+                  <span className="ov-big ov-st" style={{ ["--st" as string]: 0 }} aria-hidden="true">{step.index}</span>
 
                   <div className="ov-top ov-st" style={{ ["--st" as string]: 1 }}>
                     <div className="ov-top-right">
@@ -226,50 +226,30 @@ export function OwnershipScene() {
                   <h3 className="ov-st" style={{ ["--st" as string]: 2 }}>{step.title}</h3>
                   <p className="ov-st" style={{ ["--st" as string]: 3 }}>{step.desc}</p>
 
-                  {step.url && (
-                    <div
-                      className={`${step.urlOk ? "ov-url ok" : "ov-url warn"} ov-st`}
-                      style={{ ["--st" as string]: 4 }}
-                    >
-                      {step.urlOk ? <Check size={13} /> : <X size={13} />}
-                      <span dir="ltr">
-                        {shownUrl}
-                        {step.urlOk && typedChars < fullUrl.length && (
-                          <i className="ov-caret" aria-hidden="true" />
-                        )}
-                      </span>
-                      <span className="ov-url-tag">
-                        {step.urlOk ? "دامنه متعلق به شما" : "زیردامنه پلتفرم"}
-                      </span>
-                    </div>
+                  {active === 0 && (
+                    <>
+                      <div className="ov-url warn ov-st" style={{ ["--st" as string]: 4 }}>
+                        <X size={13} />
+                        <span dir="ltr">{step.url}</span>
+                        <span className="ov-url-tag">زیردامنه پلتفرم</span>
+                      </div>
+                      <ul className="ov-points ov-st" style={{ ["--st" as string]: 5 }}>
+                        {step.points?.map((pt) => (
+                          <li key={pt}><X size={13} /> {pt}</li>
+                        ))}
+                      </ul>
+                    </>
                   )}
 
-                  {step.points && (
-                    <ul className="ov-points ov-st" style={{ ["--st" as string]: 5 }}>
-                      {step.points.map((pt) => (
-                        <li key={pt}>
-                          {step.urlOk ? <Check size={13} /> : <X size={13} />} {pt}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-
-                  {step.bills && (
-                    <div className="ov-bills-wrap ov-st" style={{ ["--st" as string]: 5 }}>
+                  {active === 1 && (
+                    <div className="ov-bills-wrap ov-st" style={{ ["--st" as string]: 4 }}>
                       <div className="ov-bills" aria-hidden="true">
                         {Array.from({ length: 12 }).map((_, i) => {
                           const isStamped = i < billCount;
-                          const isCleared = cleared;
                           return (
                             <span
                               key={i}
-                              className={
-                                isCleared
-                                  ? "ov-chip is-cleared"
-                                  : isStamped
-                                  ? "ov-chip is-stamped"
-                                  : "ov-chip"
-                              }
+                              className={cleared ? "ov-chip is-cleared" : isStamped ? "ov-chip is-stamped" : "ov-chip"}
                               style={{ transitionDelay: `${i * 26}ms` }}
                             >
                               ماه {i + 1}
@@ -282,9 +262,7 @@ export function OwnershipScene() {
                           <span>شمارش قبض سالانه</span>
                           <b dir="ltr">{billCount} / 12</b>
                         </div>
-                        <div className="ov-cost-track">
-                          <i style={{ width: `${(billCount / 12) * 100}%` }} />
-                        </div>
+                        <div className="ov-cost-track"><i style={{ width: `${(billCount / 12) * 100}%` }} /></div>
                         <div className="ov-cost-foot">
                           <span>هزینه تقریبی سالانه</span>
                           <b>{costMax}+ میلیون تومان</b>
@@ -295,21 +273,43 @@ export function OwnershipScene() {
 
                   {active === 2 && (
                     <>
-                      <div className="ov-wave-clear ov-st" style={{ ["--st" as string]: 5 }} aria-hidden="true">
-                        {Array.from({ length: 12 }).map((_, i) => (
-                          <span key={i} style={{ animationDelay: `${i * 34}ms` }}>
-                            {i + 1}
+                      <div className="ov-deed ov-st" data-open={lockOpen ? "true" : "false"} style={{ ["--st" as string]: 4 }}>
+                        <div className="ov-deed-head">
+                          <span className="ov-deed-lock">
+                            {lockOpen ? <Unlock size={15} /> : <Lock size={15} />}
                           </span>
-                        ))}
+                          <span className="ov-deed-address" dir="ltr">
+                            {shownUrl || "\u00A0"}
+                            {lockOpen && typedChars < URL_03.length && (
+                              <i className="ov-caret" aria-hidden="true" />
+                            )}
+                          </span>
+                          {sealed && <span className="ov-deed-seal">متعلق به شما</span>}
+                        </div>
+
+                        <div className="ov-deed-convert">
+                          <span className="ov-deed-old"><s>12 قبض سالانه</s></span>
+                          <ArrowLeft size={13} />
+                          <span className="ov-deed-new">0 قبض · 0 تومان</span>
+                        </div>
+
+                        <div className="ov-deed-foot">
+                          <span>صادر شده به نام برند شما</span>
+                          <span>بدون تمدید سالانه</span>
+                        </div>
+
+                        {stamped && (
+                          <div className="ov-deed-stamp">
+                            <BadgeCheck size={13} />
+                            <span>مالکیت دائمی · 0 تومان</span>
+                          </div>
+                        )}
                       </div>
 
-                      <div
-                        className={stamped ? "ov-stamp is-stamped" : "ov-stamp"}
-                        aria-hidden="true"
-                      >
-                        <BadgeCheck size={16} />
-                        <span>مالکیت دائمی · 0 تومان</span>
-                      </div>
+                      <ul className="ov-benefits ov-st" style={{ ["--st" as string]: 5 }}>
+                        <li><Check size={13} /> تغییر آنی قیمت</li>
+                        <li><QrCode size={13} /> QR اختصاصی هر میز</li>
+                      </ul>
                     </>
                   )}
 

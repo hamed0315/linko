@@ -1061,3 +1061,144 @@ body{-webkit-overflow-scrolling:touch}
   .ownership-section .ov-caret{animation:none}
   .ownership-section .ov-stamp{transition:none}
 }
+
+
+/* ================= Ownership V7: Receipt-to-Deed (step 03 clear narrative) ================= */
+.ownership-section .ov-card[data-tone="ok"]{padding-bottom:22px !important}
+.ownership-section .ov-card[data-tone="ok"] .ov-points{margin-bottom:0 !important}
+
+.ownership-section .ov-deed{
+  position:relative;
+  margin-top:14px;
+  padding:14px 16px;
+  border-radius:16px;
+  border:1px solid rgba(255,138,61,.26);
+  background:linear-gradient(180deg,rgba(255,138,61,.05),rgba(10,17,13,.5));
+  transition:border-color .35s,background .35s,box-shadow .35s;
+  overflow:hidden;
+  max-width:560px;
+}
+.ownership-section .ov-deed::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:radial-gradient(320px circle at 100% 0%,rgba(40,207,149,.14),transparent 55%);
+  opacity:0;
+  transition:opacity .35s;
+  pointer-events:none;
+  border-radius:inherit;
+}
+.ownership-section .ov-deed[data-open="true"]{
+  border-color:rgba(40,207,149,.5);
+  background:linear-gradient(180deg,rgba(40,207,149,.09),rgba(10,17,13,.6));
+  box-shadow:0 0 0 1px rgba(40,207,149,.16) inset,0 14px 34px -18px rgba(40,207,149,.7);
+}
+.ownership-section .ov-deed[data-open="true"]::before{opacity:1}
+
+.ownership-section .ov-deed-head{
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.ownership-section .ov-deed-lock{
+  width:28px;height:28px;border-radius:9px;display:grid;place-items:center;
+  background:rgba(255,138,61,.14);color:#ffb07a;flex-shrink:0;
+  transition:background .3s,color .3s,transform .3s;
+}
+.ownership-section .ov-deed[data-open="true"] .ov-deed-lock{
+  background:rgba(40,207,149,.16);color:var(--green);
+  transform:rotate(-6deg) scale(1.05);
+}
+.ownership-section .ov-deed-address{
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:13px;font-weight:600;color:#ffb07a;min-height:18px;
+  transition:color .3s;
+}
+.ownership-section .ov-deed[data-open="true"] .ov-deed-address{color:#8ff0c9}
+.ownership-section .ov-deed-seal{
+  margin-inline-start:auto;
+  font-size:9.5px;font-weight:800;padding:4px 9px;border-radius:99px;
+  background:rgba(40,207,149,.16);border:1px solid rgba(40,207,149,.45);color:var(--green);
+  animation:ovSealIn .34s cubic-bezier(.2,.9,.2,1.15) backwards;
+}
+@keyframes ovSealIn{
+  from{opacity:0;transform:scale(.86) translateY(-3px)}
+  to{opacity:1;transform:none}
+}
+
+.ownership-section .ov-deed-convert{
+  position:relative;
+  display:flex;align-items:center;gap:8px;
+  margin-top:12px;padding:9px 12px;border-radius:11px;
+  background:rgba(255,255,255,.03);border:1px solid var(--line);
+  font-size:11px;
+}
+.ownership-section .ov-deed-old{color:#ff9a6a;position:relative}
+.ownership-section .ov-deed-old s{position:relative;text-decoration:none}
+.ownership-section .ov-deed-old s::after{
+  content:"";position:absolute;left:-2px;right:-2px;top:50%;height:1.5px;
+  background:currentColor;transform:scaleX(0);transform-origin:left;
+  animation:ovStrike .5s .15s cubic-bezier(.2,.8,.2,1) forwards;
+}
+@keyframes ovStrike{to{transform:scaleX(1)}}
+.ownership-section .ov-deed-convert svg{color:var(--muted);flex-shrink:0}
+.ownership-section .ov-deed-new{
+  margin-inline-start:auto;color:var(--green);font-weight:800;
+  font-family:Arial,sans-serif;font-variant-numeric:tabular-nums;
+}
+
+.ownership-section .ov-deed-foot{
+  position:relative;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-top:10px;font-size:10px;color:#93a79d;
+}
+
+.ownership-section .ov-deed-stamp{
+  position:absolute;top:8px;left:10px;z-index:2;
+  display:inline-flex;align-items:center;gap:5px;
+  padding:5px 10px;border-radius:10px;
+  border:1.5px solid rgba(40,207,149,.75);
+  background:rgba(40,207,149,.18);
+  color:#8ff0c9;font-size:10px;font-weight:900;letter-spacing:-.2px;
+  pointer-events:none;
+  animation:ovStampIn .42s cubic-bezier(.2,.9,.2,1.2) forwards;
+  box-shadow:0 8px 22px -8px rgba(40,207,149,.8);
+}
+@keyframes ovStampIn{
+  0%{opacity:0;transform:rotate(-8deg) scale(1.45)}
+  60%{opacity:1;transform:rotate(-8deg) scale(.96)}
+  100%{opacity:1;transform:rotate(-8deg) scale(1)}
+}
+
+.ownership-section .ov-benefits{
+  list-style:none;padding:0;margin:14px 0 0;
+  display:flex;flex-wrap:wrap;gap:8px;
+}
+.ownership-section .ov-benefits li{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:7px 11px;border-radius:99px;
+  background:rgba(40,207,149,.08);border:1px solid rgba(40,207,149,.3);
+  font-size:11px;color:#cce9da;width:fit-content;
+}
+.ownership-section .ov-benefits li svg{color:var(--green);flex-shrink:0}
+
+@media(max-width:820px){
+  .ownership-section .ov-deed{padding:11px 13px;border-radius:13px}
+  .ownership-section .ov-deed-head{gap:6px}
+  .ownership-section .ov-deed-lock{width:24px;height:24px;border-radius:8px}
+  .ownership-section .ov-deed-address{font-size:11.5px}
+  .ownership-section .ov-deed-seal{font-size:8.5px;padding:3px 7px}
+  .ownership-section .ov-deed-convert{font-size:10px;padding:7px 9px;gap:6px;margin-top:10px}
+  .ownership-section .ov-deed-foot{font-size:9px;margin-top:8px}
+  .ownership-section .ov-deed-stamp{font-size:8.5px;padding:4px 8px;top:6px;left:6px}
+  .ownership-section .ov-benefits{gap:6px;margin-top:10px}
+  .ownership-section .ov-benefits li{font-size:10px;padding:6px 9px}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .ownership-section .ov-deed-stamp,
+  .ownership-section .ov-deed-seal,
+  .ownership-section .ov-deed-old s::after{animation:none}
+}
