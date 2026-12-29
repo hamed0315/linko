@@ -37,10 +37,10 @@ const steps: Step[] = [
     index: "02",
     tone: "amber",
     tag: "هزینه پنهان",
-    badge: "۱۲ قبض در سال",
-    title: "۱۲ قبض ماهانه در سال",
+    badge: "12 قبض در سال",
+    title: "12 قبض ماهانه در سال",
     desc: "هزینه اشتراک ماهانه یا سالانه ادامه دارد؛ حتی در ماه‌های کم‌فروش هم باید بپردازید.",
-    metric: "هزینه سالانه: ۲ تا ۷ میلیون+",
+    metric: "هزینه سالانه: 2 تا 7 میلیون+",
     icon: <CreditCard size={19} />,
     bills: true,
   },
@@ -50,21 +50,33 @@ const steps: Step[] = [
     tag: "مالکیت کامل",
     badge: "دامنه اختصاصی شما",
     title: "دامنه اختصاصی برند شما + پرداخت یک‌باره",
-    desc: "یک‌بار طراحی می‌کنید، منو روی دامنه خودتان است و ۰ تومان اشتراک ماهانه یا سالانه می‌دهید.",
-    metric: "۰ تومان پس از تحویل · دائمی",
+    desc: "یک‌بار طراحی می‌کنید، منو روی دامنه خودتان است و 0 تومان اشتراک ماهانه یا سالانه می‌دهید.",
+    metric: "0 تومان پس از تحویل · دائمی",
     icon: <ShieldCheck size={19} />,
     url: "cafe-name.ir",
     urlOk: true,
   },
 ];
 
+const TOTAL = "03";
+
 export function OwnershipScene() {
   const [active, setActive] = useState(0);
   const activeRef = useRef(0);
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
-  const shellRef = useRef<HTMLDivElement | null>(null);
-  const beamRef = useRef<HTMLDivElement | null>(null);
+
+  const jumpTo = (idx: number) => {
+    const wrap = wrapRef.current;
+    const stage = stageRef.current;
+    if (!wrap || !stage) return;
+    const stickyTop = window.innerWidth <= 820 ? 72 : 96;
+    const rect = wrap.getBoundingClientRect();
+    const wrapTop = window.scrollY + rect.top;
+    const travel = Math.max(1, rect.height - stage.offsetHeight);
+    const targetP = (idx + 0.5) / steps.length;
+    window.scrollTo({ top: wrapTop + travel * targetP - stickyTop, behavior: "smooth" });
+  };
 
   useEffect(() => {
     const wrap = wrapRef.current;
@@ -74,21 +86,14 @@ export function OwnershipScene() {
     const update = () => {
       raf = 0;
       const stage = stageRef.current;
-      const shell = shellRef.current;
-      if (!stage || !shell) return;
+      if (!stage) return;
 
       const rect = wrap.getBoundingClientRect();
       const stickyTop = window.innerWidth <= 820 ? 72 : 96;
-      const stageH = stage.offsetHeight || 1;
-      const total = Math.max(1, rect.height - stageH);
-      const p = Math.min(1, Math.max(0, (stickyTop - rect.top) / total));
+      const travel = Math.max(1, rect.height - stage.offsetHeight);
+      const p = Math.min(1, Math.max(0, (stickyTop - rect.top) / travel));
 
       wrap.style.setProperty("--ownership-p", `${(p * 100).toFixed(1)}%`);
-
-      if (beamRef.current) {
-        const travel = Math.max(0, shell.offsetHeight - 120);
-        beamRef.current.style.transform = `translate3d(0, ${(p * travel).toFixed(1)}px, 0)`;
-      }
 
       const idx = Math.min(steps.length - 1, Math.floor(p * steps.length));
       if (idx !== activeRef.current) {
@@ -117,20 +122,12 @@ export function OwnershipScene() {
   const next = active < steps.length - 1 ? steps[active + 1] : null;
 
   const handleMove = (e: React.PointerEvent<HTMLElement>) => {
-    if (typeof window === "undefined") return;
-    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     const el = e.currentTarget;
     const r = el.getBoundingClientRect();
-    const px = (e.clientX - r.left) / r.width - 0.5;
-    const py = (e.clientY - r.top) / r.height - 0.5;
-    el.style.setProperty("--tilt-x", (-py * 3).toFixed(2));
-    el.style.setProperty("--tilt-y", (px * 4).toFixed(2));
-  };
-
-  const handleLeave = (e: React.PointerEvent<HTMLElement>) => {
-    const el = e.currentTarget;
-    el.style.setProperty("--tilt-x", "0");
-    el.style.setProperty("--tilt-y", "0");
+    const mx = ((e.clientX - r.left) / r.width) * 100;
+    const my = ((e.clientY - r.top) / r.height) * 100;
+    el.style.setProperty("--mx", `${mx.toFixed(1)}%`);
+    el.style.setProperty("--my", `${my.toFixed(1)}%`);
   };
 
   return (
@@ -152,11 +149,25 @@ export function OwnershipScene() {
         <div className="ov-wrap" ref={wrapRef}>
           <div className="ov-stage" ref={stageRef}>
             <div className="ov-deck">
-              <div className="ov-rail" aria-hidden="true">
-                <div className="ov-beam" ref={beamRef} />
+              {/* Step rail (desktop) */}
+              <div className="ov-rail-steps" role="tablist" aria-label="مراحل مقایسه">
+                {steps.map((s, i) => (
+                  <button
+                    key={s.index}
+                    type="button"
+                    role="tab"
+                    aria-selected={active === i}
+                    className={active === i ? "ov-rail-btn is-active" : "ov-rail-btn"}
+                    data-tone={s.tone}
+                    onClick={() => jumpTo(i)}
+                  >
+                    <span>{s.index}</span>
+                  </button>
+                ))}
+                <span className="ov-rail-track" aria-hidden="true"><i /></span>
               </div>
 
-              <div className="ov-shell" ref={shellRef}>
+              <div className="ov-shell">
                 {prev && (
                   <div className="ov-layer ov-prev" data-tone={prev.tone} aria-hidden="true">
                     <span className="ov-big">{prev.index}</span>
@@ -168,7 +179,6 @@ export function OwnershipScene() {
                   className="ov-card"
                   data-tone={step.tone}
                   onPointerMove={handleMove}
-                  onPointerLeave={handleLeave}
                 >
                   <span className="ov-big" aria-hidden="true">{step.index}</span>
 
@@ -176,8 +186,11 @@ export function OwnershipScene() {
                     <span className="ov-icon">{step.icon}</span>
                     <div className="ov-top-meta">
                       <span className="ov-tag">{step.tag}</span>
-                      <span className="ov-step">مرحله {step.index} از ۰۳</span>
                     </div>
+                    <span className="ov-step-badge" aria-label={`مرحله ${step.index} از ${TOTAL}`}>
+                      <b>{step.index}</b>
+                      <small>/ {TOTAL}</small>
+                    </span>
                   </div>
 
                   <h3>{step.title}</h3>
@@ -194,14 +207,11 @@ export function OwnershipScene() {
                   {step.bills && (
                     <div className="ov-bills" aria-hidden="true">
                       {Array.from({ length: 12 }).map((_, i) => (
-                        <span
-                          key={i}
-                          className="ov-chip"
-                          style={{ animationDelay: `${i * 32}ms` }}
-                        >
+                        <span key={i} className="ov-chip" style={{ animationDelay: `${i * 32}ms` }}>
                           ماه {i + 1}
                         </span>
                       ))}
+                      <span className="ov-bills-count">12 / 12 قبض سالانه</span>
                     </div>
                   )}
 
@@ -222,9 +232,9 @@ export function OwnershipScene() {
                   </div>
                 )}
               </div>
-            </div>
 
-            <div className="ov-progress" aria-hidden="true"><i /></div>
+              <div className="ov-progress" aria-hidden="true"><i /></div>
+            </div>
           </div>
         </div>
       </div>
