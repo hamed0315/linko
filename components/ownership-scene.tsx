@@ -284,7 +284,11 @@ export function OwnershipScene() {
                               <i className="ov-caret" aria-hidden="true" />
                             )}
                           </span>
-                          {sealed && <span className="ov-deed-seal">متعلق به شما</span>}
+                          {sealed && (
+                            <span className="ov-deed-ok" aria-label="تایید شد">
+                              <BadgeCheck size={15} />
+                            </span>
+                          )}
                         </div>
 
                         <div className="ov-deed-convert">
